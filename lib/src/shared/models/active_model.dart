@@ -1,27 +1,9 @@
 import 'package:iveco_find/src/shared/enums/active_status.dart';
 import 'package:iveco_find/src/shared/models/active_summary_model.dart';
+import 'package:iveco_find/src/shared/models/kit_ref_model.dart';
 import 'package:iveco_find/src/shared/models/ref_model.dart';
 
-/// Referência ao Kit ao qual um item pertence.
-class KitRefModel {
-  final String id;
-  final String codigoInterno;
-  final String nome;
-
-  KitRefModel({
-    required this.id,
-    required this.codigoInterno,
-    required this.nome,
-  });
-
-  factory KitRefModel.fromJson(Map<String, dynamic> json) {
-    return KitRefModel(
-      id: json['id'] as String,
-      codigoInterno: json['codigoInterno'] as String,
-      nome: json['nome'] as String,
-    );
-  }
-}
+export 'package:iveco_find/src/shared/models/kit_ref_model.dart';
 
 class ActiveModel {
   final String id;
@@ -53,8 +35,11 @@ class ActiveModel {
   /// O Tipo do Ativo é marcado como Kit: aceita itens associados.
   final bool isKit;
 
-  /// Kit ao qual o Ativo pertence como item.
-  final KitRefModel? kit;
+  /// Kits aos quais o Ativo pertence como item, por Código Interno.
+  final List<KitRefModel> kits;
+
+  /// Kit que levou o item para fora de Disponível (está em uso por ele).
+  final KitRefModel? kitPosse;
 
   /// Itens associados (só em Kit).
   final List<ActiveSummaryModel> items;
@@ -86,22 +71,33 @@ class ActiveModel {
     required this.criadoEm,
     required this.atualizadoEm,
     this.isKit = false,
-    this.kit,
+    this.kits = const [],
+    this.kitPosse,
     this.items = const [],
   });
 
   bool get isBaixado => status == ActiveStatus.baixado;
 
-  /// Item associado a um Kit: não se movimenta nem se baixa sozinho.
-  bool get isKitItem => kit != null;
+  /// Item associado a um ou mais Kits: não se movimenta nem se baixa sozinho.
+  bool get isKitItem => kits.isNotEmpty;
 
-  /// Itens no mesmo Status do Kit: acompanham as movimentações.
+  /// Item deste Kit que está em uso por outro Kit (com a posse dele).
+  bool isHeldByOtherKit(ActiveSummaryModel item) =>
+      item.kitPosse != null && item.kitPosse!.id != id;
+
+  /// Itens que podem acompanhar as movimentações: mesmo Status do Kit e sem
+  /// a posse de outro Kit.
   List<ActiveSummaryModel> get itemsSameStatus =>
-      items.where((e) => e.status == status).toList();
+      items.where((e) => e.status == status && !isHeldByOtherKit(e)).toList();
 
-  /// Itens em Status diferente do Kit: não acompanham as movimentações.
+  /// Itens em uso por outro Kit: não acompanham as movimentações.
+  List<ActiveSummaryModel> get itemsHeldByOtherKit =>
+      items.where(isHeldByOtherKit).toList();
+
+  /// Itens em Status diferente do Kit (e sem a posse de outro Kit): não
+  /// acompanham as movimentações.
   List<ActiveSummaryModel> get itemsDifferentStatus =>
-      items.where((e) => e.status != status).toList();
+      items.where((e) => e.status != status && !isHeldByOtherKit(e)).toList();
 
   factory ActiveModel.fromJson(Map<String, dynamic> json) {
     return ActiveModel(
@@ -139,7 +135,13 @@ class ActiveModel {
       criadoEm: DateTime.parse(json['criadoEm'] as String),
       atualizadoEm: DateTime.parse(json['atualizadoEm'] as String),
       isKit: json['ehKit'] as bool? ?? false,
-      kit: json['kit'] != null ? KitRefModel.fromJson(json['kit']) : null,
+      // `kits` desde a API com itens compartilhados; `kit` nas anteriores.
+      kits: json['kits'] is List
+          ? (json['kits'] as List)
+                .map((e) => KitRefModel.fromJson(e as Map<String, dynamic>))
+                .toList()
+          : [?KitRefModel.maybeFromJson(json['kit'])],
+      kitPosse: KitRefModel.maybeFromJson(json['kitPosse']),
       items: ((json['itens'] as List?) ?? const [])
           .map((e) => ActiveSummaryModel.fromJson(e as Map<String, dynamic>))
           .toList(),

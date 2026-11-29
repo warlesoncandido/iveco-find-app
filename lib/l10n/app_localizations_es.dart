@@ -782,7 +782,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get kitBelongsToHint =>
-      'Este ítem acompaña los movimientos del Kit. Para moverlo o darlo de baja solo, quítelo del Kit.';
+      'Este ítem acompaña los movimientos del Kit. Para moverlo o darlo de baja solo, quítelo de todos los Kits.';
 
   @override
   String get kitOpen => 'Abrir Kit';
@@ -818,6 +818,42 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return 'Movimiento registrado. $_temp0';
   }
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String kitItemInUseBy(String code) {
+    return 'En uso por el Kit $code';
+  }
+
+  @override
+  String get moveKitItemsInUse => 'En uso por otro Kit:';
+
+  @override
+  String get moveKitInUseTitle => 'Herramienta ya en uso';
+
+  @override
+  String moveKitInUseMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Las $count herramientas abajo ya están en uso y no acompañarán este movimiento:',
+      one:
+          'La herramienta abajo ya está en uso y no acompañará este movimiento:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moveKitInUseItem(String item, String kit) {
+    return '$item — en uso por el Kit $kit';
+  }
+
+  @override
+  String get moveKitInUseQuestion =>
+      '¿Desea continuar el movimiento del Kit sin ellas?';
 
   @override
   String get activeTabDetails => 'Ficha';

@@ -10,6 +10,7 @@ import 'package:iveco_find/src/shared/components/i_button.dart';
 import 'package:iveco_find/src/shared/components/i_select.dart';
 import 'package:iveco_find/src/shared/components/i_text_field.dart';
 import 'package:iveco_find/src/shared/models/active_model.dart';
+import 'package:iveco_find/src/shared/models/active_summary_model.dart';
 import 'package:iveco_find/src/shared/models/ref_model.dart';
 import 'package:iveco_find/src/shared/models/valid_movement_model.dart';
 import 'package:iveco_find/src/shared/utils/behaviour_page.dart';
@@ -39,9 +40,96 @@ class _MoveActivePageState extends State<MoveActivePage> {
 
   bool _sameRef(RefModel a, RefModel b) => a.id == b.id;
 
-  /// Kit: quantos itens acompanharão e quais ficam para trás.
+  /// Kit com ferramentas em uso por outro Kit: pergunta se segue sem elas.
+  /// Devolve `true` para seguir (OK) e `false` para cancelar a movimentação.
+  Future<bool> _confirmItemsInUse(AppLocalizations l) async {
+    final inUse = controller.heldByOtherKitItems;
+    if (inUse.isEmpty) return true;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.moveKitInUseTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: sm,
+            children: [
+              Text(l.moveKitInUseMessage(inUse.length)),
+              for (final item in inUse)
+                Text(
+                  l.moveKitInUseItem(
+                    '${item.codigoInterno} · ${item.nome}',
+                    item.kitPosse!.codigoInterno,
+                  ),
+                  style: ITheme.styles.bodyBold(),
+                ),
+              Text(l.moveKitInUseQuestion),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.commonOk),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
+  }
+
+  Future<void> _submit(AppLocalizations l) async {
+    if (!controller.formKey.currentState!.validate()) return;
+    if (!await _confirmItemsInUse(l) || !mounted) return;
+    await controller.save(
+      onSuccess: (leftBehind) {
+        if (!mounted) return;
+        SnackbarUtil.showSuccess(
+          context,
+          message: leftBehind > 0
+              ? l.moveSuccessKitLeftBehind(leftBehind)
+              : l.moveSuccess,
+        );
+        context.pop(true);
+      },
+      onError: (message) {
+        if (!mounted) return;
+        SnackbarUtil.showError(context, message: message);
+      },
+    );
+  }
+
+  Widget _buildItemRow(ActiveSummaryModel item, {String? trailingText}) {
+    return Row(
+      spacing: sm,
+      children: [
+        Expanded(
+          child: Text(
+            '${item.codigoInterno} · ${item.nome}',
+            style: ITheme.styles.bodySmallRegular(),
+          ),
+        ),
+        if (trailingText != null)
+          Text(
+            trailingText,
+            style: ITheme.styles.bodySmallRegular(color: ITheme.colors.cinza90),
+          )
+        else
+          ActiveStatusTag(status: item.status),
+      ],
+    );
+  }
+
+  /// Kit: quantos itens acompanharão, quais estão em uso por outro Kit e
+  /// quais ficam para trás.
   Widget _buildKitNotice(AppLocalizations l) {
     final leftBehind = controller.leftBehindItems;
+    final inUse = controller.heldByOtherKitItems;
     return Card(
       color: ITheme.colors.primary.withValues(alpha: 0.08),
       child: Padding(
@@ -62,6 +150,19 @@ class _MoveActivePageState extends State<MoveActivePage> {
                 ),
               ],
             ),
+            if (inUse.isNotEmpty) ...[
+              Text(
+                l.moveKitItemsInUse,
+                style: ITheme.styles.bodySmallRegular(
+                  color: ITheme.colors.cinza90,
+                ),
+              ),
+              for (final item in inUse)
+                _buildItemRow(
+                  item,
+                  trailingText: l.kitItemInUseBy(item.kitPosse!.codigoInterno),
+                ),
+            ],
             if (leftBehind.isNotEmpty) ...[
               Text(
                 l.moveKitItemsLeftBehind,
@@ -69,19 +170,7 @@ class _MoveActivePageState extends State<MoveActivePage> {
                   color: ITheme.colors.cinza90,
                 ),
               ),
-              for (final item in leftBehind)
-                Row(
-                  spacing: sm,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${item.codigoInterno} · ${item.nome}',
-                        style: ITheme.styles.bodySmallRegular(),
-                      ),
-                    ),
-                    ActiveStatusTag(status: item.status),
-                  ],
-                ),
+              for (final item in leftBehind) _buildItemRow(item),
             ],
           ],
         ),
@@ -187,24 +276,7 @@ class _MoveActivePageState extends State<MoveActivePage> {
             child: IButton.primary(
               isLoading: controller.behaviour == Behaviour.loading,
               text: l.moveSubmit,
-              onTap: () {
-                if (controller.formKey.currentState!.validate()) {
-                  controller.save(
-                    onSuccess: (leftBehind) {
-                      SnackbarUtil.showSuccess(
-                        context,
-                        message: leftBehind > 0
-                            ? l.moveSuccessKitLeftBehind(leftBehind)
-                            : l.moveSuccess,
-                      );
-                      context.pop(true);
-                    },
-                    onError: (message) {
-                      SnackbarUtil.showError(context, message: message);
-                    },
-                  );
-                }
-              },
+              onTap: () => _submit(l),
             ),
           ),
         );

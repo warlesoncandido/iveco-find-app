@@ -85,7 +85,7 @@ class ActiveDetailsController extends ChangeNotifier {
   }
 
   /// Candidatos a item: mesmo Status do Kit, sem Tipo Kit, fora o próprio Kit e
-  /// seus itens. A API ainda recusa (422) item que já está em outro Kit.
+  /// seus itens. Um item pode estar em vários Kits.
   Future<List<ActiveSummaryModel>> searchKitCandidates(String query) async {
     final kit = active;
     if (kit == null) return [];

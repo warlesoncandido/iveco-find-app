@@ -1,4 +1,5 @@
 import 'package:iveco_find/src/shared/enums/active_status.dart';
+import 'package:iveco_find/src/shared/models/kit_ref_model.dart';
 import 'package:iveco_find/src/shared/models/ref_model.dart';
 
 class ActiveSummaryModel {
@@ -14,6 +15,9 @@ class ActiveSummaryModel {
   final DateTime ultimaMovimentacaoEm;
   final int versao;
 
+  /// Só nos itens da ficha de um Kit: o Kit que está com a posse do item.
+  final KitRefModel? kitPosse;
+
   ActiveSummaryModel({
     required this.id,
     required this.codigoInterno,
@@ -26,6 +30,7 @@ class ActiveSummaryModel {
     required this.responsavel,
     required this.ultimaMovimentacaoEm,
     required this.versao,
+    this.kitPosse,
   });
 
   factory ActiveSummaryModel.fromJson(Map<String, dynamic> json) {
@@ -45,6 +50,7 @@ class ActiveSummaryModel {
         json['ultimaMovimentacaoEm'] as String,
       ),
       versao: json['versao'] as int,
+      kitPosse: KitRefModel.maybeFromJson(json['kitPosse']),
     );
   }
 }

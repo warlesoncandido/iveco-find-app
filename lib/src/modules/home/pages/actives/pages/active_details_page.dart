@@ -11,6 +11,7 @@ import 'package:iveco_find/src/modules/home/pages/actives/components/active_stat
 import 'package:iveco_find/src/modules/home/pages/actives/controllers/active_attachments_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/controllers/active_details_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/components/kit_add_item_dialog.dart';
+import 'package:iveco_find/src/modules/home/pages/actives/components/kit_membership_card.dart';
 import 'package:iveco_find/src/shared/models/active_model.dart';
 import 'package:iveco_find/src/shared/models/active_summary_model.dart';
 import 'package:iveco_find/src/shared/pages/error_page.dart';
@@ -193,9 +194,13 @@ class _ActiveDetailsPageState extends State<ActiveDetailsPage> {
         padding: EdgeInsets.all(md),
         children: [
           _buildHeader(active),
-          if (active.kit != null) ...[
+          for (final m in kitMemberships(active)) ...[
             SizedBox(height: md),
-            _buildKitMembership(active.kit!),
+            KitMembershipCard(
+              kit: m.kit,
+              inUse: m.inUse,
+              onOpen: () => _openActive(m.kit.id),
+            ),
           ],
           SizedBox(height: md),
           _buildInfo(active),
@@ -304,28 +309,8 @@ class _ActiveDetailsPageState extends State<ActiveDetailsPage> {
     );
   }
 
-  /// Item de Kit: aviso de pertencimento, com atalho para a ficha do Kit.
-  Widget _buildKitMembership(KitRefModel kit) {
-    final l = AppLocalizations.of(context)!;
-    return Card(
-      color: ITheme.colors.primary.withValues(alpha: 0.08),
-      child: ListTile(
-        leading: Icon(Icons.inventory_2, color: ITheme.colors.primary),
-        title: Text(
-          l.kitBelongsTo(kit.codigoInterno, kit.nome),
-          style: ITheme.styles.bodyBold(),
-        ),
-        subtitle: Text(l.kitBelongsToHint),
-        trailing: TextButton.icon(
-          onPressed: () => _openActive(kit.id),
-          icon: Icon(Icons.open_in_new),
-          label: Text(l.kitOpen),
-        ),
-      ),
-    );
-  }
-
-  /// Kit: itens associados, com destaque para os que estão em Status diferente.
+  /// Kit: itens associados, com destaque para os que estão em uso por outro
+  /// Kit ou em Status diferente.
   Widget _buildKitItems(ActiveModel kit) {
     final l = AppLocalizations.of(context)!;
     return Card(
@@ -356,13 +341,16 @@ class _ActiveDetailsPageState extends State<ActiveDetailsPage> {
                 padding: EdgeInsets.only(top: sm),
                 child: Text(l.kitItemsEmpty, style: ITheme.styles.bodyLight()),
               ),
-            for (final item in kit.items)
+            for (final (item, warning) in [
+              for (final item in kit.items)
+                (item, kitItemWarning(l, kit, item)),
+            ])
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 onTap: () => _openActive(item.id),
-                leading: item.status != kit.status
+                leading: warning != null
                     ? Tooltip(
-                        message: l.kitItemDifferentStatus,
+                        message: warning,
                         child: Icon(
                           Icons.warning_amber,
                           color: ITheme.colors.alizarin,
@@ -371,8 +359,8 @@ class _ActiveDetailsPageState extends State<ActiveDetailsPage> {
                     : Icon(Icons.build_outlined),
                 title: Text(item.nome),
                 subtitle: Text(
-                  item.status != kit.status
-                      ? '${item.codigoInterno} · ${l.kitItemDifferentStatus}'
+                  warning != null
+                      ? '${item.codigoInterno} · $warning'
                       : item.codigoInterno,
                 ),
                 trailing: Row(

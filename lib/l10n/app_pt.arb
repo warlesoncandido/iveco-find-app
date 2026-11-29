@@ -350,7 +350,7 @@
       }
     }
   },
-  "kitBelongsToHint": "Este item acompanha as movimentações do Kit. Para movimentá-lo ou baixá-lo sozinho, remova-o do Kit.",
+  "kitBelongsToHint": "Este item acompanha as movimentações do Kit. Para movimentá-lo ou baixá-lo sozinho, remova-o de todos os Kits.",
   "kitOpen": "Abrir Kit",
   "kitItemAddError": "Falha ao adicionar item ao Kit.",
   "kitItemRemoveError": "Falha ao remover item do Kit.",
@@ -371,6 +371,37 @@
       }
     }
   },
+  "commonOk": "OK",
+  "kitItemInUseBy": "Em uso pelo Kit {code}",
+  "@kitItemInUseBy": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "moveKitItemsInUse": "Em uso por outro Kit:",
+  "moveKitInUseTitle": "Ferramenta já em uso",
+  "moveKitInUseMessage": "{count, plural, =1{A ferramenta abaixo já está em uso e não acompanhará esta movimentação:} other{As {count} ferramentas abaixo já estão em uso e não acompanharão esta movimentação:}}",
+  "@moveKitInUseMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveKitInUseItem": "{item} — em uso pelo Kit {kit}",
+  "@moveKitInUseItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "kit": {
+        "type": "String"
+      }
+    }
+  },
+  "moveKitInUseQuestion": "Deseja continuar a movimentação do Kit sem elas?",
   "activeTabDetails": "Ficha",
   "activeTabFiles": "Arquivos",
   "attachmentsEmpty": "Nenhum arquivo anexado.",

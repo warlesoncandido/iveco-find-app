@@ -1535,7 +1535,7 @@ abstract class AppLocalizations {
   /// No description provided for @kitBelongsToHint.
   ///
   /// In pt, this message translates to:
-  /// **'Este item acompanha as movimentações do Kit. Para movimentá-lo ou baixá-lo sozinho, remova-o do Kit.'**
+  /// **'Este item acompanha as movimentações do Kit. Para movimentá-lo ou baixá-lo sozinho, remova-o de todos os Kits.'**
   String get kitBelongsToHint;
 
   /// No description provided for @kitOpen.
@@ -1573,6 +1573,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Movimentação registrada. {count, plural, =1{1 item não acompanhou o Kit.} other{{count} itens não acompanharam o Kit.}}'**
   String moveSuccessKitLeftBehind(int count);
+
+  /// No description provided for @commonOk.
+  ///
+  /// In pt, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// No description provided for @kitItemInUseBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em uso pelo Kit {code}'**
+  String kitItemInUseBy(String code);
+
+  /// No description provided for @moveKitItemsInUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em uso por outro Kit:'**
+  String get moveKitItemsInUse;
+
+  /// No description provided for @moveKitInUseTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ferramenta já em uso'**
+  String get moveKitInUseTitle;
+
+  /// No description provided for @moveKitInUseMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{A ferramenta abaixo já está em uso e não acompanhará esta movimentação:} other{As {count} ferramentas abaixo já estão em uso e não acompanharão esta movimentação:}}'**
+  String moveKitInUseMessage(int count);
+
+  /// No description provided for @moveKitInUseItem.
+  ///
+  /// In pt, this message translates to:
+  /// **'{item} — em uso pelo Kit {kit}'**
+  String moveKitInUseItem(String item, String kit);
+
+  /// No description provided for @moveKitInUseQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deseja continuar a movimentação do Kit sem elas?'**
+  String get moveKitInUseQuestion;
 
   /// No description provided for @activeTabDetails.
   ///
