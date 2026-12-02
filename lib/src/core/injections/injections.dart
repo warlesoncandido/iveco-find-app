@@ -13,6 +13,8 @@ import 'package:iveco_find/src/modules/home/pages/actives/controllers/actives_co
 import 'package:iveco_find/src/modules/home/pages/actives/controllers/add_or_edit_active_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/controllers/move_active_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/controllers/write_off_active_controller.dart';
+import 'package:iveco_find/src/modules/home/pages/inventory/controllers/inventories_controller.dart';
+import 'package:iveco_find/src/modules/home/pages/inventory/controllers/inventory_details_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/supplier/controllers/add_or_edit_supplier_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/supplier/controllers/supplier_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/location/controllers/add_or_edit_location_controller.dart';
@@ -31,6 +33,7 @@ import 'package:iveco_find/src/shared/services/attachment_compressor.dart';
 import 'package:iveco_find/src/shared/repositories/auth_repository.dart';
 import 'package:iveco_find/src/shared/repositories/category_repository.dart';
 import 'package:iveco_find/src/shared/repositories/dashboard_repository.dart';
+import 'package:iveco_find/src/shared/repositories/inventory_repository.dart';
 import 'package:iveco_find/src/shared/repositories/location_repository.dart';
 import 'package:iveco_find/src/shared/repositories/section_repository.dart';
 import 'package:iveco_find/src/shared/repositories/supplier_repository.dart';
@@ -87,6 +90,9 @@ class Injections {
     );
     GetIt.instance.registerSingleton<DashboardRepository>(
       DashboardRepository(dio: GetIt.instance.get<ClientDio>()),
+    );
+    GetIt.instance.registerSingleton<InventoryRepository>(
+      InventoryRepository(dio: GetIt.instance.get<ClientDio>()),
     );
 
     //CONTROLLER
@@ -191,6 +197,19 @@ class Injections {
     GetIt.instance.registerSingleton<WriteOffActiveController>(
       WriteOffActiveController(
         repository: GetIt.instance.get<ActiveRepository>(),
+      ),
+    );
+
+    GetIt.instance.registerSingleton<InventoriesController>(
+      InventoriesController(
+        repository: GetIt.instance.get<InventoryRepository>(),
+        locationRepository: GetIt.instance.get<LocationRepository>(),
+      ),
+    );
+    GetIt.instance.registerSingleton<InventoryDetailsController>(
+      InventoryDetailsController(
+        repository: GetIt.instance.get<InventoryRepository>(),
+        activeRepository: GetIt.instance.get<ActiveRepository>(),
       ),
     );
 

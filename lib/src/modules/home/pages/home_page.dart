@@ -5,6 +5,7 @@ import 'package:iveco_find/src/core/theme/i_theme.dart';
 import 'package:iveco_find/src/modules/home/controllers/home_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/pages/actives_page.dart';
 import 'package:iveco_find/src/modules/home/pages/dashboard/pages/dashboard_page.dart';
+import 'package:iveco_find/src/modules/home/pages/inventory/pages/inventories_page.dart';
 import 'package:iveco_find/src/modules/home/pages/reports/pages/reports_page.dart';
 import 'package:iveco_find/src/modules/home/pages/settings/pages/settings_page.dart';
 import 'package:iveco_find/src/modules/home/pages/location/pages/location_page.dart';
@@ -12,6 +13,7 @@ import 'package:iveco_find/src/modules/home/pages/supplier/pages/supplier_page.d
 import 'package:iveco_find/src/modules/home/pages/types/pages/types_page.dart';
 import 'package:iveco_find/src/modules/home/pages/user/pages/user_page.dart';
 import 'package:iveco_find/src/shared/components/i_drawer.dart';
+import 'package:iveco_find/src/shared/enums/permission.dart';
 import 'package:iveco_find/src/shared/utils/helpers/screen_helper.dart';
 
 class HomePage extends StatefulWidget {
@@ -34,10 +36,22 @@ class HomePage extends StatefulWidget {
             controller.isAdmin ? const UserPage() : const SizedBox.shrink(),
       ),
       const SettingsPage(),
+      // Só com `inventario:executar` (CONSULTA não vê o menu nem chama a API).
+      ListenableBuilder(
+        listenable: controller,
+        builder: (context, child) =>
+            controller.can(Permission.inventarioExecutar)
+            ? const InventoriesPage()
+            : const SizedBox.shrink(),
+      ),
     ];
     assert(
       pages[settingsPageIndex] is SettingsPage,
       'settingsPageIndex deve apontar para a SettingsPage',
+    );
+    assert(
+      pages.length == inventoriesPageIndex + 1,
+      'inventoriesPageIndex deve apontar para a página de Inventários',
     );
     return pages;
   }
