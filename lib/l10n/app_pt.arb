@@ -422,7 +422,7 @@
   "drawerInventories": "Inventários",
   "inventoriesTitle": "Inventários",
   "inventoryOpen": "Abrir inventário",
-  "inventoryOpenMessage": "Escolha a localidade. A lista esperada é tirada agora, com os ativos da localidade.",
+  "inventoryOpenMessage": "Abre o inventário geral. A lista esperada é tirada agora, com todos os ativos e o setor de cada um.",
   "inventoryOpenSuccess": "Inventário aberto!",
   "inventoryLocation": "Localidade",
   "inventoryAllLocations": "Todas as localidades",
@@ -466,7 +466,7 @@
       }
     }
   },
-  "inventoryProgress": "{found} de {expected} encontrados",
+  "inventoryProgress": "{found} de {expected} conferidos",
   "@inventoryProgress": {
     "placeholders": {
       "found": {
@@ -487,13 +487,11 @@
   },
   "inventoryFilter": "Filtrar por código, patrimônio ou nome",
   "inventoryRefresh": "Atualizar",
-  "inventoryAddOutOfPlace": "Adicionar encontrado fora do lugar",
-  "inventoryAddOutOfPlaceTitle": "Encontrado fora do lugar",
   "inventorySearchActive": "Buscar ativo por código ou nome",
   "inventorySearchEmpty": "Nenhum ativo encontrado",
   "inventoryClose": "Encerrar",
   "inventoryCloseTitle": "Encerrar inventário",
-  "inventoryCloseMessage": "{expected} esperados, {found} encontrados e {outOfPlace} fora do lugar.\n\n{notFound} serão registrados como não encontrados e {outOfPlace} como fora do lugar. Depois disso o inventário fica somente leitura.",
+  "inventoryCloseMessage": "{expected} itens: {found} encontrados no lugar e {outOfPlace} em outro setor.\n\n{notFound} serão registrados como não encontrados e {outOfPlace} como fora do lugar. Depois disso o inventário fica somente leitura.",
   "@inventoryCloseMessage": {
     "placeholders": {
       "expected": {
@@ -512,7 +510,7 @@
   },
   "inventoryCloseSuccess": "Inventário encerrado!",
   "inventoryCancel": "Cancelar inventário",
-  "inventoryCancelMessage": "O inventário fica cancelado, sem divergências e somente leitura. A localidade poderá receber um novo inventário.",
+  "inventoryCancelMessage": "O inventário fica cancelado, sem divergências e somente leitura. Um novo inventário poderá ser aberto.",
   "inventoryCancelSuccess": "Inventário cancelado!",
   "inventoryBack": "Voltar",
   "inventoryFoundBy": "Encontrado por {name} em {date}",
@@ -545,8 +543,6 @@
     }
   },
   "inventoryItemsEmpty": "Nenhum item",
-  "inventoryDivergencesTitle": "Divergências",
-  "inventoryNoDivergences": "Nenhuma divergência: tudo foi encontrado no lugar.",
   "inventoryCanceledNote": "Inventário cancelado: somente leitura, sem divergências.",
   "inventorySummaryExpected": "Esperados",
   "inventorySummaryFound": "Encontrados",
@@ -558,7 +554,36 @@
   "inventoryMarkError": "Erro ao marcar o item.",
   "inventoryCloseError": "Erro ao encerrar o inventário.",
   "inventoryCancelError": "Erro ao cancelar o inventário.",
-  "inventoryAlreadyOpen": "Já existe um inventário aberto nesta localidade.",
+  "inventoryAlreadyOpen": "Já existe um inventário aberto.",
   "inventoryClosedError": "Este inventário já foi encerrado ou cancelado.",
-  "inventoryActiveUnavailable": "Ativo excluído ou baixado não entra no inventário."
+  "inventoryActiveUnavailable": "Ativo excluído ou baixado não entra no inventário.",
+  "inventoryTitleOf": "Inventário de {date}",
+  "@inventoryTitleOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryGeneral": "Inventário geral",
+  "inventorySection": "Setor",
+  "inventoryAllSections": "Todos os setores",
+  "inventorySituation": "Situação",
+  "inventoryAllSituations": "Todas as situações",
+  "inventorySituationPending": "Pendente",
+  "inventorySituationFound": "Encontrado",
+  "inventorySummaryPending": "Pendentes",
+  "inventoryFoundAt": "Encontrado em {place}",
+  "@inventoryFoundAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryFoundElsewhere": "Encontrado em outro setor",
+  "inventoryFoundSectionTitle": "Onde foi encontrado?",
+  "inventoryMarkFound": "Marcar encontrado",
+  "inventoryAddActive": "Adicionar ativo",
+  "inventoryAddActiveTitle": "Adicionar ativo encontrado"
 }

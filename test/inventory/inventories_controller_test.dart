@@ -12,27 +12,21 @@ void main() {
 
   setUp(() {
     repository = FakeInventoryRepository();
-    controller = InventoriesController(
-      repository: repository,
-      locationRepository: FakeLocationRepository(),
-    );
+    controller = InventoriesController(repository: repository);
   });
 
-  test('init carrega Localidades e a primeira página', () async {
+  test('init carrega a primeira página', () async {
     await controller.init();
     expect(controller.behaviourPage, Behaviour.success);
-    expect(controller.locations.map((l) => l.nome), ['Sete Lagoas', 'Betim']);
     expect(controller.inventories, hasLength(1));
   });
 
-  test('filtros voltam para a página 1 e vão na chamada', () async {
+  test('filtro de status volta para a página 1 e vai na chamada', () async {
     controller.currentPage = 3;
-    controller.setLocation('l2');
-    await Future<void>.delayed(Duration.zero);
-    expect(controller.currentPage, 1);
     controller.setStatus(InventoryStatus.encerrado);
     await Future<void>.delayed(Duration.zero);
-    expect(repository.calls.last, 'list page=1 loc=l2 status=ENCERRADO');
+    expect(controller.currentPage, 1);
+    expect(repository.calls.last, 'list page=1 status=ENCERRADO');
   });
 
   test('falha na lista → error', () async {
@@ -42,10 +36,10 @@ void main() {
   });
 
   test('abrir devolve o Inventário criado e recarrega a lista', () async {
-    final result = await controller.open('l1');
+    final result = await controller.open();
     expect(result.error, isNull);
     expect(result.inventory!.id, 'novo');
-    expect(repository.calls, contains('open l1'));
+    expect(repository.calls, contains('open'));
     await Future<void>.delayed(Duration.zero);
     expect(controller.inventories.first.id, 'novo');
     expect(controller.opening, isFalse);
@@ -53,11 +47,11 @@ void main() {
 
   test('abrir com falha devolve a mensagem', () async {
     repository.failNext = Failure(
-      message: 'Já existe um inventário aberto nesta localidade.',
+      message: 'Já existe um inventário aberto.',
       code: 'INVENTARIO_JA_ABERTO',
     );
-    final result = await controller.open('l1');
+    final result = await controller.open();
     expect(result.inventory, isNull);
-    expect(result.error, 'Já existe um inventário aberto nesta localidade.');
+    expect(result.error, 'Já existe um inventário aberto.');
   });
 }

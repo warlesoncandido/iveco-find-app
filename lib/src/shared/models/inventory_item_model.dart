@@ -31,9 +31,17 @@ class InventoryItemModel {
   final bool ehKit;
   final InventoryKitRef? kit;
 
-  /// Setor na abertura (esperado) ou na marcação (fora do lugar).
+  /// Localidade e Setor esperados (na abertura ou, fora da lista, na marcação).
+  final RefModel localidade;
   final RefModel setor;
-  final bool foraDoLugar;
+
+  /// Não estava na lista da abertura (Ativo criado depois); desmarcar remove a linha.
+  final bool foraDaLista;
+  final InventoryItemSituation situacao;
+
+  /// Onde foi encontrado; `null` se não marcado.
+  final RefModel? localidadeEncontrada;
+  final RefModel? setorEncontrado;
   final RefModel? encontradoPor;
   final DateTime? encontradoEm;
   final InventoryDivergence? divergencia;
@@ -45,8 +53,12 @@ class InventoryItemModel {
     required this.patrimonio,
     required this.ehKit,
     required this.kit,
+    required this.localidade,
     required this.setor,
-    required this.foraDoLugar,
+    required this.foraDaLista,
+    required this.situacao,
+    required this.localidadeEncontrada,
+    required this.setorEncontrado,
     required this.encontradoPor,
     required this.encontradoEm,
     required this.divergencia,
@@ -54,14 +66,30 @@ class InventoryItemModel {
 
   bool get isFound => encontradoEm != null;
 
-  /// Filtro local: código interno, patrimônio ou nome, sem caixa.
-  bool matches(String query) {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return true;
-    return codigoInterno.toLowerCase().contains(q) ||
-        (patrimonio?.toLowerCase().contains(q) ?? false) ||
-        nome.toLowerCase().contains(q);
-  }
+  /// Marcado em Setor diferente do esperado.
+  bool get isOutOfPlace => situacao == InventoryItemSituation.foraDoLugar;
+
+  /// O mesmo item sem a marcação (resposta do DELETE, que não tem corpo).
+  InventoryItemModel unmarked() => InventoryItemModel(
+    ativoId: ativoId,
+    codigoInterno: codigoInterno,
+    nome: nome,
+    patrimonio: patrimonio,
+    ehKit: ehKit,
+    kit: kit,
+    localidade: localidade,
+    setor: setor,
+    foraDaLista: foraDaLista,
+    situacao: InventoryItemSituation.pendente,
+    localidadeEncontrada: null,
+    setorEncontrado: null,
+    encontradoPor: null,
+    encontradoEm: null,
+    divergencia: null,
+  );
+
+  static RefModel? _ref(Object? json) =>
+      json == null ? null : RefModel.fromJson(json as Map<String, dynamic>);
 
   factory InventoryItemModel.fromJson(Map<String, dynamic> json) {
     return InventoryItemModel(
@@ -71,11 +99,13 @@ class InventoryItemModel {
       patrimonio: json['patrimonio'] as String?,
       ehKit: json['ehKit'] as bool,
       kit: json['kit'] != null ? InventoryKitRef.fromJson(json['kit']) : null,
+      localidade: RefModel.fromJson(json['localidade']),
       setor: RefModel.fromJson(json['setor']),
-      foraDoLugar: json['foraDoLugar'] as bool,
-      encontradoPor: json['encontradoPor'] != null
-          ? RefModel.fromJson(json['encontradoPor'])
-          : null,
+      foraDaLista: json['foraDaLista'] as bool,
+      situacao: InventoryItemSituation.fromValue(json['situacao'] as String),
+      localidadeEncontrada: _ref(json['localidadeEncontrada']),
+      setorEncontrado: _ref(json['setorEncontrado']),
+      encontradoPor: _ref(json['encontradoPor']),
       encontradoEm: json['encontradoEm'] != null
           ? DateTime.parse(json['encontradoEm'] as String)
           : null,

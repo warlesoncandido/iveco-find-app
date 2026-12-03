@@ -42,3 +42,44 @@ enum InventoryDivergence {
     return InventoryDivergence.values.firstWhere((e) => e.value == value);
   }
 }
+
+/// Situação de um item do Inventário (`SituacaoItemInventario` da API).
+enum InventoryItemSituation {
+  /// Não marcado (Inventário aberto ou cancelado).
+  pendente('PENDENTE'),
+
+  /// Marcado no Setor esperado.
+  encontrado('ENCONTRADO'),
+
+  /// Marcado em outro Setor.
+  foraDoLugar('FORA_DO_LUGAR'),
+
+  /// Divergência gravada no encerramento.
+  naoEncontrado('NAO_ENCONTRADO');
+
+  final String value;
+
+  const InventoryItemSituation(this.value);
+
+  String label(AppLocalizations l) => switch (this) {
+    InventoryItemSituation.pendente => l.inventorySituationPending,
+    InventoryItemSituation.encontrado => l.inventorySituationFound,
+    InventoryItemSituation.foraDoLugar => l.inventoryDivergenceOutOfPlace,
+    InventoryItemSituation.naoEncontrado => l.inventoryDivergenceNotFound,
+  };
+
+  /// Situações que fazem sentido no filtro para o status do Inventário.
+  static List<InventoryItemSituation> forStatus(InventoryStatus status) =>
+      switch (status) {
+        InventoryStatus.encerrado => const [
+          encontrado,
+          foraDoLugar,
+          naoEncontrado,
+        ],
+        _ => const [pendente, encontrado, foraDoLugar],
+      };
+
+  static InventoryItemSituation fromValue(String value) {
+    return InventoryItemSituation.values.firstWhere((e) => e.value == value);
+  }
+}

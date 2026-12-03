@@ -19,10 +19,7 @@ void main() {
     await tester.pumpWidget(
       localizedApp(
         home: InventoriesPage(
-          controller: InventoriesController(
-            repository: repo,
-            locationRepository: FakeLocationRepository(),
-          ),
+          controller: InventoriesController(repository: repo),
           onOpenDetails: (context, id) async => opened.add(id),
         ),
       ),
@@ -32,15 +29,21 @@ void main() {
 
   setUp(() => repo = FakeInventoryRepository());
 
-  testWidgets('lista os Inventários com status e progresso', (tester) async {
+  testWidgets('lista os Inventários com status e progresso, sem Localidade', (
+    tester,
+  ) async {
     await pump(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('Inventários'), findsOneWidget);
-    expect(find.text('Sete Lagoas'), findsOneWidget);
+    expect(find.textContaining('Inventário de '), findsOneWidget);
     expect(find.text('Aberto'), findsOneWidget);
-    expect(find.textContaining('1 de 3 encontrados'), findsOneWidget);
+    expect(find.textContaining('1 de 3 conferidos'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('inventory-filter-location')),
+      findsNothing,
+    );
 
-    await tester.tap(find.text('Sete Lagoas'));
+    await tester.tap(find.textContaining('Inventário de '));
     await tester.pumpAndSettle();
     expect(opened, ['inv1']);
   });
@@ -51,43 +54,47 @@ void main() {
     expect(find.text('Nenhum inventário encontrado'), findsOneWidget);
   });
 
-  testWidgets('Abrir inventário: escolhe a Localidade e vai para a tela dele', (
-    tester,
-  ) async {
+  testWidgets(
+    'Abrir inventário: confirma, sem escolher Localidade, e vai para a tela dele',
+    (tester) async {
+      await pump(tester);
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('com todos os ativos'), findsOneWidget);
+      expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('inventory-open-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(repo.calls, contains('open'));
+      expect(opened, ['novo']);
+      expect(find.text('Inventário aberto!'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Cancelar a confirmação não abre', (tester) async {
     await pump(tester);
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('inventory-open-location')));
+    await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Betim').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Abrir inventário'));
-    await tester.pumpAndSettle();
-
-    expect(repo.calls, contains('open l2'));
-    expect(opened, ['novo']);
-    expect(find.text('Inventário aberto!'), findsOneWidget);
+    expect(repo.calls, isNot(contains('open')));
+    expect(opened, isEmpty);
   });
 
-  testWidgets('Abrir com Inventário já aberto mostra o erro', (tester) async {
+  testWidgets('Abrir com Inventário já aberto mostra a mensagem traduzida', (
+    tester,
+  ) async {
     await pump(tester);
     repo.failNext = Failure(
-      message: 'Já existe um inventário aberto nesta localidade.',
+      message: 'Já existe um inventário aberto.',
       code: 'INVENTARIO_JA_ABERTO',
     );
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('inventory-open-location')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Sete Lagoas').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Abrir inventário'));
+    await tester.tap(find.byKey(const ValueKey('inventory-open-confirm')));
     await tester.pumpAndSettle();
 
     expect(opened, isEmpty);
-    expect(
-      find.text('Já existe um inventário aberto nesta localidade.'),
-      findsOneWidget,
-    );
+    expect(find.text('Já existe um inventário aberto.'), findsOneWidget);
   });
 }

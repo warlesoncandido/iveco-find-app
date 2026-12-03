@@ -1,32 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:iveco_find/src/shared/enums/inventory_status.dart';
 import 'package:iveco_find/src/shared/models/inventory_summary_model.dart';
-import 'package:iveco_find/src/shared/models/location_model.dart';
 import 'package:iveco_find/src/shared/models/pagination_model.dart';
 import 'package:iveco_find/src/shared/repositories/inventory_repository.dart';
-import 'package:iveco_find/src/shared/repositories/location_repository.dart';
 import 'package:iveco_find/src/shared/utils/behaviour_page.dart';
 
-/// Lista de Inventários (filtro por Localidade e status) e abertura de um novo.
+/// Lista de Inventários (filtro por status) e abertura do Inventário geral.
 class InventoriesController extends ChangeNotifier {
   final InventoryRepository repository;
-  final LocationRepository locationRepository;
 
-  InventoriesController({
-    required this.repository,
-    required this.locationRepository,
-  });
+  InventoriesController({required this.repository});
 
   Behaviour behaviourPage = Behaviour.loading;
   PaginationModel? pagination;
   int currentPage = 1;
 
-  /// Filtros; `null` = todos.
-  String? locationId;
+  /// Filtro; `null` = todos.
   InventoryStatus? status;
-
-  /// Localidades ativas, para o filtro e para abrir um Inventário.
-  List<LocationModel> locations = [];
 
   /// Abertura em andamento.
   bool opening = false;
@@ -37,23 +27,7 @@ class InventoriesController extends ChangeNotifier {
   List<InventorySummaryModel> get inventories =>
       pagination?.items.cast<InventorySummaryModel>() ?? const [];
 
-  Future<void> init() async {
-    await Future.wait([loadLocations(), load()]);
-  }
-
-  Future<void> loadLocations() async {
-    final result = await locationRepository.getSelectableLocations();
-    result.fold((_) {}, (r) {
-      locations = r;
-      notifyListeners();
-    });
-  }
-
-  void setLocation(String? value) {
-    locationId = value;
-    currentPage = 1;
-    load();
-  }
+  Future<void> init() => load();
 
   void setStatus(InventoryStatus? value) {
     status = value;
@@ -72,7 +46,6 @@ class InventoriesController extends ChangeNotifier {
     notifyListeners();
     final result = await repository.getInventories(
       page: currentPage,
-      locationId: locationId,
       status: status,
     );
     if (seq != _seq) return;
@@ -83,13 +56,12 @@ class InventoriesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Abre um Inventário da Localidade. Devolve o Inventário criado ou a mensagem de erro.
-  Future<({InventorySummaryModel? inventory, String? error})> open(
-    String locationId,
-  ) async {
+  /// Abre o Inventário geral. Devolve o Inventário criado ou a mensagem de erro
+  /// (já existe um aberto: mensagem traduzida).
+  Future<({InventorySummaryModel? inventory, String? error})> open() async {
     opening = true;
     notifyListeners();
-    final result = await repository.openInventory(locationId);
+    final result = await repository.openInventory();
     opening = false;
     notifyListeners();
     return result.fold((l) => (inventory: null, error: l.message), (r) {

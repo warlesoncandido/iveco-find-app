@@ -6,15 +6,24 @@ import 'package:iveco_find/src/shared/enums/inventory_status.dart';
 import 'package:iveco_find/src/shared/models/inventory_item_model.dart';
 import 'package:iveco_find/src/shared/utils/helpers/date_helper.dart';
 
-/// Linha de um item do Inventário. `onToggle == null` = somente leitura.
+/// Linha de um item do Inventário. O Setor esperado está no título do grupo;
+/// marcado em outro Setor, a linha mostra onde foi encontrado.
+/// `onToggle == null` = somente leitura.
 class InventoryItemTile extends StatelessWidget {
   final InventoryItemModel item;
+
+  /// Toque/checkbox: marca no Setor esperado ou desmarca.
   final VoidCallback? onToggle;
+
+  /// "Encontrado em outro Setor"; `null` = sem a ação.
+  final VoidCallback? onFoundElsewhere;
   final bool busy;
+
   const InventoryItemTile({
     super.key,
     required this.item,
     required this.onToggle,
+    this.onFoundElsewhere,
     this.busy = false,
   });
 
@@ -33,7 +42,24 @@ class InventoryItemTile extends StatelessWidget {
             DateHelper.formatDateTime(item.encontradoEm!),
           )
         : l.inventoryNotMarked;
-    final divergence = item.divergencia;
+    final foundAt = item.isOutOfPlace && item.setorEncontrado != null
+        ? l.inventoryFoundAt(
+            '${item.localidadeEncontrada?.nome ?? ''} / ${item.setorEncontrado!.nome}',
+          )
+        : null;
+    final lines = [details, found, ?foundAt];
+    final tag = switch (item.situacao) {
+      InventoryItemSituation.foraDoLugar => InventoryTag(
+        label: item.situacao.label(l),
+        color: divergenceColor(true),
+      ),
+      InventoryItemSituation.naoEncontrado => InventoryTag(
+        label: item.situacao.label(l),
+        color: divergenceColor(false),
+      ),
+      _ => null,
+    };
+    final elsewhere = onFoundElsewhere;
     return ListTile(
       key: ValueKey('inventory-item-${item.ativoId}'),
       leading: busy
@@ -47,21 +73,23 @@ class InventoryItemTile extends StatelessWidget {
               onChanged: onToggle == null ? null : (_) => onToggle!(),
             ),
       title: Text(item.nome, style: ITheme.styles.bodyBold()),
-      subtitle: Text('$details\n$found'),
+      subtitle: Text(lines.join('\n')),
       isThreeLine: true,
-      trailing: divergence != null
-          ? InventoryTag(
-              label: divergence.label(l),
-              color: divergenceColor(
-                divergence == InventoryDivergence.foraDoLugar,
-              ),
-            )
-          : item.foraDoLugar
-          ? InventoryTag(
-              label: l.inventoryDivergenceOutOfPlace,
-              color: divergenceColor(true),
-            )
-          : null,
+      trailing: tag == null && elsewhere == null
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ?tag,
+                if (elsewhere != null)
+                  IconButton(
+                    key: ValueKey('inventory-elsewhere-${item.ativoId}'),
+                    tooltip: l.inventoryFoundElsewhere,
+                    onPressed: busy ? null : elsewhere,
+                    icon: const Icon(Icons.wrong_location_outlined),
+                  ),
+              ],
+            ),
       onTap: onToggle == null || busy ? null : onToggle,
     );
   }

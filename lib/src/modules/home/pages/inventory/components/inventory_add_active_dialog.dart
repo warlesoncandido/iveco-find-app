@@ -7,29 +7,28 @@ import 'package:iveco_find/src/core/theme/spaccing.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/components/active_status_tag.dart';
 import 'package:iveco_find/src/shared/models/active_summary_model.dart';
 
-/// Busca de Ativo (por código ou nome) para marcar como encontrado fora do lugar.
+/// Busca de Ativo (por código ou nome) para marcar como encontrado ("Adicionar ativo").
 /// Devolve o Ativo escolhido ou `null`.
-Future<ActiveSummaryModel?> showInventoryAddOutOfPlaceDialog(
+Future<ActiveSummaryModel?> showInventoryAddActiveDialog(
   BuildContext context, {
   required Future<List<ActiveSummaryModel>> Function(String query) search,
 }) {
   return showDialog<ActiveSummaryModel>(
     context: context,
-    builder: (context) => InventoryAddOutOfPlaceDialog(search: search),
+    builder: (context) => InventoryAddActiveDialog(search: search),
   );
 }
 
-class InventoryAddOutOfPlaceDialog extends StatefulWidget {
+class InventoryAddActiveDialog extends StatefulWidget {
   final Future<List<ActiveSummaryModel>> Function(String query) search;
-  const InventoryAddOutOfPlaceDialog({super.key, required this.search});
+  const InventoryAddActiveDialog({super.key, required this.search});
 
   @override
-  State<InventoryAddOutOfPlaceDialog> createState() =>
-      _InventoryAddOutOfPlaceDialogState();
+  State<InventoryAddActiveDialog> createState() =>
+      _InventoryAddActiveDialogState();
 }
 
-class _InventoryAddOutOfPlaceDialogState
-    extends State<InventoryAddOutOfPlaceDialog> {
+class _InventoryAddActiveDialogState extends State<InventoryAddActiveDialog> {
   final _query = TextEditingController();
   Timer? _debounce;
   List<ActiveSummaryModel> _items = [];
@@ -71,7 +70,7 @@ class _InventoryAddOutOfPlaceDialogState
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(l.inventoryAddOutOfPlaceTitle),
+      title: Text(l.inventoryAddActiveTitle),
       content: SizedBox(
         width: 480,
         height: 420,

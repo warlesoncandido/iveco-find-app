@@ -48,51 +48,26 @@ class _InventoriesPageState extends State<InventoriesPage> {
 
   Future<void> _openInventory() async {
     final l = AppLocalizations.of(context)!;
-    String? selected;
-    final locationId = await showDialog<String>(
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(l.inventoryOpen),
-          content: SizedBox(
-            width: 420,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: md,
-              children: [
-                Text(l.inventoryOpenMessage),
-                DropdownButtonFormField<String>(
-                  key: const ValueKey('inventory-open-location'),
-                  initialValue: selected,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.inventoryLocation),
-                  items: [
-                    for (final loc in controller.locations)
-                      DropdownMenuItem(value: loc.id, child: Text(loc.nome)),
-                  ],
-                  onChanged: (v) => setDialogState(() => selected = v),
-                ),
-              ],
-            ),
+      builder: (context) => AlertDialog(
+        title: Text(l.inventoryOpen),
+        content: SizedBox(width: 420, child: Text(l.inventoryOpenMessage)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.commonCancel),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l.commonCancel),
-            ),
-            TextButton(
-              onPressed: selected == null
-                  ? null
-                  : () => Navigator.of(context).pop(selected),
-              child: Text(l.inventoryOpen),
-            ),
-          ],
-        ),
+          TextButton(
+            key: const ValueKey('inventory-open-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.inventoryOpen),
+          ),
+        ],
       ),
     );
-    if (locationId == null || !mounted) return;
-    final result = await controller.open(locationId);
+    if (confirmed != true || !mounted) return;
+    final result = await controller.open();
     if (!mounted) return;
     if (result.error != null) {
       SnackbarUtil.showError(context, message: result.error!);
@@ -137,29 +112,6 @@ class _InventoriesPageState extends State<InventoriesPage> {
                   spacing: md,
                   runSpacing: sm,
                   children: [
-                    SizedBox(
-                      width: 280,
-                      child: DropdownButtonFormField<String?>(
-                        key: const ValueKey('inventory-filter-location'),
-                        initialValue: controller.locationId,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: l.inventoryLocation,
-                        ),
-                        items: [
-                          DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text(l.inventoryAllLocations),
-                          ),
-                          for (final loc in controller.locations)
-                            DropdownMenuItem<String?>(
-                              value: loc.id,
-                              child: Text(loc.nome),
-                            ),
-                        ],
-                        onChanged: controller.setLocation,
-                      ),
-                    ),
                     SizedBox(
                       width: 220,
                       child: DropdownButtonFormField<InventoryStatus?>(

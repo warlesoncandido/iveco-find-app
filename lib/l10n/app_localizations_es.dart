@@ -939,7 +939,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inventoryOpenMessage =>
-      'Elija la localidad. La lista esperada se toma ahora, con los activos de la localidad.';
+      'Abre el inventario general. La lista esperada se toma ahora, con todos los activos y el sector de cada uno.';
 
   @override
   String get inventoryOpenSuccess => '¡Inventario abierto!';
@@ -988,7 +988,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String inventoryProgress(int found, int expected) {
-    return '$found de $expected encontrados';
+    return '$found de $expected verificados';
   }
 
   @override
@@ -1010,12 +1010,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventoryRefresh => 'Actualizar';
 
   @override
-  String get inventoryAddOutOfPlace => 'Agregar encontrado fuera de lugar';
-
-  @override
-  String get inventoryAddOutOfPlaceTitle => 'Encontrado fuera de lugar';
-
-  @override
   String get inventorySearchActive => 'Buscar activo por código o nombre';
 
   @override
@@ -1034,7 +1028,7 @@ class AppLocalizationsEs extends AppLocalizations {
     int notFound,
     int outOfPlace,
   ) {
-    return '$expected esperados, $found encontrados y $outOfPlace fuera de lugar.\n\n$notFound se registrarán como no encontrados y $outOfPlace como fuera de lugar. Después el inventario queda solo de lectura.';
+    return '$expected ítems: $found encontrados en su lugar y $outOfPlace en otro sector.\n\n$notFound se registrarán como no encontrados y $outOfPlace como fuera de lugar. Después el inventario queda solo de lectura.';
   }
 
   @override
@@ -1045,7 +1039,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inventoryCancelMessage =>
-      'El inventario queda cancelado, sin divergencias y solo de lectura. La localidad podrá recibir un nuevo inventario.';
+      'El inventario queda cancelado, sin divergencias y solo de lectura. Se podrá abrir un nuevo inventario.';
 
   @override
   String get inventoryCancelSuccess => '¡Inventario cancelado!';
@@ -1076,13 +1070,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inventoryItemsEmpty => 'Ningún ítem';
-
-  @override
-  String get inventoryDivergencesTitle => 'Divergencias';
-
-  @override
-  String get inventoryNoDivergences =>
-      'Ninguna divergencia: todo se encontró en su lugar.';
 
   @override
   String get inventoryCanceledNote =>
@@ -1119,8 +1106,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventoryCancelError => 'Error al cancelar el inventario.';
 
   @override
-  String get inventoryAlreadyOpen =>
-      'Ya existe un inventario abierto en esta localidad.';
+  String get inventoryAlreadyOpen => 'Ya existe un inventario abierto.';
 
   @override
   String get inventoryClosedError =>
@@ -1129,4 +1115,53 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get inventoryActiveUnavailable =>
       'Un activo eliminado o dado de baja no entra en el inventario.';
+
+  @override
+  String inventoryTitleOf(String date) {
+    return 'Inventario del $date';
+  }
+
+  @override
+  String get inventoryGeneral => 'Inventario general';
+
+  @override
+  String get inventorySection => 'Sector';
+
+  @override
+  String get inventoryAllSections => 'Todos los sectores';
+
+  @override
+  String get inventorySituation => 'Situación';
+
+  @override
+  String get inventoryAllSituations => 'Todas las situaciones';
+
+  @override
+  String get inventorySituationPending => 'Pendiente';
+
+  @override
+  String get inventorySituationFound => 'Encontrado';
+
+  @override
+  String get inventorySummaryPending => 'Pendientes';
+
+  @override
+  String inventoryFoundAt(String place) {
+    return 'Encontrado en $place';
+  }
+
+  @override
+  String get inventoryFoundElsewhere => 'Encontrado en otro sector';
+
+  @override
+  String get inventoryFoundSectionTitle => '¿Dónde se encontró?';
+
+  @override
+  String get inventoryMarkFound => 'Marcar encontrado';
+
+  @override
+  String get inventoryAddActive => 'Agregar activo';
+
+  @override
+  String get inventoryAddActiveTitle => 'Agregar activo encontrado';
 }

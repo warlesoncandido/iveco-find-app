@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dartz/dartz.dart';
 import 'package:iveco_find/src/shared/enums/inventory_status.dart';
 import 'package:iveco_find/src/shared/models/active_summary_model.dart';
@@ -7,9 +5,11 @@ import 'package:iveco_find/src/shared/models/inventory_item_model.dart';
 import 'package:iveco_find/src/shared/models/inventory_summary_model.dart';
 import 'package:iveco_find/src/shared/models/location_model.dart';
 import 'package:iveco_find/src/shared/models/pagination_model.dart';
+import 'package:iveco_find/src/shared/models/section_model.dart';
 import 'package:iveco_find/src/shared/repositories/active_repository.dart';
 import 'package:iveco_find/src/shared/repositories/inventory_repository.dart';
 import 'package:iveco_find/src/shared/repositories/location_repository.dart';
+import 'package:iveco_find/src/shared/repositories/section_repository.dart';
 import 'package:iveco_find/src/shared/utils/failure.dart';
 
 Map<String, dynamic> ref(String id, String nome) => {
@@ -22,47 +22,89 @@ Map<String, dynamic> inventoryJson({
   String id = 'inv1',
   String status = 'ABERTO',
   int esperados = 3,
-  int marcados = 1,
+  int encontrados = 1,
   int foraDoLugar = 0,
-  String localidade = 'Sete Lagoas',
+  int? pendentes,
+  String abertoEm = '2026-12-01T10:00:00.000Z',
 }) => {
   'id': id,
-  'localidade': ref('l1', localidade),
   'status': status,
   'abertoPor': ref('u1', 'Maria'),
-  'abertoEm': '2026-12-01T10:00:00.000Z',
+  'abertoEm': abertoEm,
   'encerradoPor': status == 'ABERTO' ? null : ref('u2', 'Gestor'),
   'encerradoEm': status == 'ABERTO' ? null : '2026-12-01T12:00:00.000Z',
   'esperados': esperados,
-  'marcados': marcados,
+  'encontrados': encontrados,
   'foraDoLugar': foraDoLugar,
+  'pendentes': pendentes ?? esperados - encontrados - foraDoLugar,
 };
+
+/// Setores conhecidos pelos fakes: id → (nome, Localidade).
+const sectionsByLocation = {
+  'l1': {'s-Montagem': 'Montagem', 's-Pintura': 'Pintura'},
+  'l2': {'s-Almoxarifado': 'Almoxarifado'},
+};
+const _locationNames = {'l1': 'Sete Lagoas', 'l2': 'Betim'};
+
+String _locationOf(String sectionId) => sectionsByLocation.entries
+    .firstWhere(
+      (e) => e.value.containsKey(sectionId),
+      orElse: () => const MapEntry('l1', {}),
+    )
+    .key;
+
+Map<String, dynamic> _sectionRef(String sectionId) {
+  final loc = _locationOf(sectionId);
+  return ref(sectionId, sectionsByLocation[loc]?[sectionId] ?? sectionId);
+}
+
+Map<String, dynamic> _locationRef(String sectionId) {
+  final loc = _locationOf(sectionId);
+  return ref(loc, _locationNames[loc]!);
+}
+
+/// Situação como a API calcula.
+String situationOf(Map<String, dynamic> item) {
+  if (item['divergencia'] == 'NAO_ENCONTRADO') return 'NAO_ENCONTRADO';
+  if (item['encontradoEm'] == null) return 'PENDENTE';
+  return (item['setorEncontrado'] as Map)['id'] == (item['setor'] as Map)['id']
+      ? 'ENCONTRADO'
+      : 'FORA_DO_LUGAR';
+}
 
 Map<String, dynamic> itemJson(
   String id, {
   String nome = 'Furadeira',
-  String setor = 'Montagem',
+  String setor = 's-Montagem',
   String? patrimonio,
-  bool foraDoLugar = false,
+  bool foraDaLista = false,
   String? encontradoPor,
+  String? setorEncontrado,
   String? divergencia,
   bool ehKit = false,
   Map<String, dynamic>? kit,
-}) => {
-  'ativoId': id,
-  'codigoInterno': 'FER-$id',
-  'nome': nome,
-  'patrimonio': patrimonio,
-  'ehKit': ehKit,
-  'kit': kit,
-  'setor': ref('s-$setor', setor),
-  'foraDoLugar': foraDoLugar,
-  'encontradoPor': encontradoPor == null
-      ? null
-      : ref('u-$encontradoPor', encontradoPor),
-  'encontradoEm': encontradoPor == null ? null : '2026-12-01T11:00:00.000Z',
-  'divergencia': divergencia,
-};
+}) {
+  final found = encontradoPor == null ? null : (setorEncontrado ?? setor);
+  final item = <String, dynamic>{
+    'ativoId': id,
+    'codigoInterno': 'FER-$id',
+    'nome': nome,
+    'patrimonio': patrimonio,
+    'ehKit': ehKit,
+    'kit': kit,
+    'localidade': _locationRef(setor),
+    'setor': _sectionRef(setor),
+    'foraDaLista': foraDaLista,
+    'localidadeEncontrada': found == null ? null : _locationRef(found),
+    'setorEncontrado': found == null ? null : _sectionRef(found),
+    'encontradoPor': encontradoPor == null
+        ? null
+        : ref('u-$encontradoPor', encontradoPor),
+    'encontradoEm': encontradoPor == null ? null : '2026-12-01T11:00:00.000Z',
+    'divergencia': divergencia,
+  };
+  return {...item, 'situacao': situationOf(item)};
+}
 
 Map<String, dynamic> activeSummaryJson(String id, {String nome = 'Notebook'}) =>
     {
@@ -72,38 +114,39 @@ Map<String, dynamic> activeSummaryJson(String id, {String nome = 'Notebook'}) =>
       'status': 'DISPONIVEL',
       'tipoAtivo': ref('t1', 'Notebook'),
       'categoria': null,
-      'setor': ref('s9', 'Almoxarifado'),
-      'localidade': ref('l9', 'Betim'),
+      'setor': ref('s-Almoxarifado', 'Almoxarifado'),
+      'localidade': ref('l2', 'Betim'),
       'responsavel': null,
       'ultimaMovimentacaoEm': '2026-11-01T10:00:00.000Z',
       'versao': 1,
     };
 
 /// InventoryRepository falso com estado em memória que imita a API: um Inventário
-/// (`header`) com seus itens; marcar, desmarcar, encerrar e cancelar mudam o estado.
-/// `failNext` faz a próxima chamada de escrita falhar.
+/// (`header`) com seus itens; filtros e paginação de `getItems`; marcar,
+/// desmarcar, encerrar e cancelar mudam o estado. `failNext` faz a próxima
+/// chamada de escrita falhar.
 class FakeInventoryRepository implements InventoryRepository {
   Map<String, dynamic> header = inventoryJson();
   List<Map<String, dynamic>> items = [
-    itemJson('1', setor: 'Montagem', encontradoPor: 'Maria'),
+    itemJson('1', setor: 's-Montagem', encontradoPor: 'Maria'),
     itemJson(
       '2',
-      setor: 'Montagem',
+      setor: 's-Montagem',
       nome: 'Parafusadeira',
       patrimonio: 'PAT-2',
     ),
-    itemJson('3', setor: 'Pintura', nome: 'Compressor'),
+    itemJson('3', setor: 's-Pintura', nome: 'Compressor'),
   ];
   List<Map<String, dynamic>> inventories = [inventoryJson()];
+
+  /// Itens por página (a API usa 25).
+  int pageSize = 25;
 
   /// Quem "marca" nas chamadas deste fake.
   String user = 'Joao';
   Failure? failNext;
   Failure? readFailure;
   final calls = <String>[];
-
-  /// Se definido, `getItems` espera por ele (para testar o estado "ocupado").
-  Completer<void>? itemsGate;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -115,23 +158,22 @@ class FakeInventoryRepository implements InventoryRepository {
   }
 
   void _recount() {
+    final situations = items.map(situationOf).toList();
     header = {
       ...header,
-      'esperados': items.where((i) => i['foraDoLugar'] != true).length,
-      'marcados': items
-          .where((i) => i['foraDoLugar'] != true && i['encontradoEm'] != null)
-          .length,
-      'foraDoLugar': items.where((i) => i['foraDoLugar'] == true).length,
+      'esperados': items.where((i) => i['foraDaLista'] != true).length,
+      'encontrados': situations.where((s) => s == 'ENCONTRADO').length,
+      'foraDoLugar': situations.where((s) => s == 'FORA_DO_LUGAR').length,
+      'pendentes': items.where((i) => i['encontradoEm'] == null).length,
     };
   }
 
   @override
   Future<Either<Failure, PaginationModel>> getInventories({
     required int page,
-    String? locationId,
     InventoryStatus? status,
   }) async {
-    calls.add('list page=$page loc=$locationId status=${status?.value}');
+    calls.add('list page=$page status=${status?.value}');
     if (readFailure != null) return Left(readFailure!);
     final list = inventories
         .where((i) => status == null || i['status'] == status.value)
@@ -148,10 +190,8 @@ class FakeInventoryRepository implements InventoryRepository {
   }
 
   @override
-  Future<Either<Failure, InventorySummaryModel>> openInventory(
-    String locationId,
-  ) async {
-    calls.add('open $locationId');
+  Future<Either<Failure, InventorySummaryModel>> openInventory() async {
+    calls.add('open');
     final f = _fail<InventorySummaryModel>();
     if (f != null) return f;
     final created = inventoryJson(id: 'novo');
@@ -167,20 +207,55 @@ class FakeInventoryRepository implements InventoryRepository {
   }
 
   @override
-  Future<Either<Failure, List<InventoryItemModel>>> getItems(String id) async {
-    calls.add('items $id');
-    final gate = itemsGate;
-    if (gate != null) await gate.future;
+  Future<Either<Failure, PaginationModel>> getItems(
+    String id, {
+    required int page,
+    String? locationId,
+    String? sectionId,
+    InventoryItemSituation? situation,
+    String? query,
+  }) async {
+    final q = query?.trim().toLowerCase() ?? '';
+    calls.add(
+      'items $id page=$page loc=$locationId sec=$sectionId '
+      'sit=${situation?.value} q=$q',
+    );
     if (readFailure != null) return Left(readFailure!);
-    return Right(items.map(InventoryItemModel.fromJson).toList());
+    final filtered = items.where((i) {
+      if (locationId != null && (i['localidade'] as Map)['id'] != locationId) {
+        return false;
+      }
+      if (sectionId != null && (i['setor'] as Map)['id'] != sectionId) {
+        return false;
+      }
+      if (situation != null && situationOf(i) != situation.value) return false;
+      if (q.isNotEmpty) {
+        final text =
+            '${i['codigoInterno']} ${i['patrimonio'] ?? ''} ${i['nome']}'
+                .toLowerCase();
+        if (!text.contains(q)) return false;
+      }
+      return true;
+    }).toList();
+    final start = (page - 1) * pageSize;
+    final slice = filtered.skip(start).take(pageSize);
+    return Right(
+      PaginationModel(
+        total: filtered.length,
+        page: page,
+        maxPerPage: pageSize,
+        items: slice.map(InventoryItemModel.fromJson).toList(),
+      ),
+    );
   }
 
   @override
   Future<Either<Failure, InventoryItemModel>> markFound(
     String id,
     String activeId,
+    String sectionId,
   ) async {
-    calls.add('mark $activeId');
+    calls.add('mark $activeId $sectionId');
     final f = _fail<InventoryItemModel>();
     if (f != null) return f;
     final index = items.indexWhere((i) => i['ativoId'] == activeId);
@@ -188,17 +263,21 @@ class FakeInventoryRepository implements InventoryRepository {
       items.add(
         itemJson(
           activeId,
-          setor: 'Almoxarifado',
-          foraDoLugar: true,
+          setor: 's-Almoxarifado',
+          foraDaLista: true,
           encontradoPor: user,
+          setorEncontrado: sectionId,
         ),
       );
-    } else if (items[index]['encontradoEm'] == null) {
-      items[index] = {
+    } else if ((items[index]['setorEncontrado'] as Map?)?['id'] != sectionId) {
+      final item = {
         ...items[index],
+        'localidadeEncontrada': _locationRef(sectionId),
+        'setorEncontrado': _sectionRef(sectionId),
         'encontradoPor': ref('u-$user', user),
         'encontradoEm': '2026-12-01T11:30:00.000Z',
       };
+      items[index] = {...item, 'situacao': situationOf(item)};
     }
     _recount();
     return Right(
@@ -217,8 +296,15 @@ class FakeInventoryRepository implements InventoryRepository {
       for (final i in items)
         if (i['ativoId'] != activeId)
           i
-        else if (i['foraDoLugar'] != true)
-          {...i, 'encontradoPor': null, 'encontradoEm': null},
+        else if (i['foraDaLista'] != true)
+          {
+            ...i,
+            'localidadeEncontrada': null,
+            'setorEncontrado': null,
+            'encontradoPor': null,
+            'encontradoEm': null,
+            'situacao': 'PENDENTE',
+          },
     ];
     _recount();
     return const Right(true);
@@ -231,14 +317,18 @@ class FakeInventoryRepository implements InventoryRepository {
     if (f != null) return f;
     items = [
       for (final i in items)
-        {
-          ...i,
-          'divergencia': i['foraDoLugar'] == true
-              ? 'FORA_DO_LUGAR'
-              : i['encontradoEm'] == null
-              ? 'NAO_ENCONTRADO'
-              : null,
-        },
+        () {
+          final s = situationOf(i);
+          final item = {
+            ...i,
+            'divergencia': s == 'PENDENTE'
+                ? 'NAO_ENCONTRADO'
+                : s == 'FORA_DO_LUGAR'
+                ? 'FORA_DO_LUGAR'
+                : null,
+          };
+          return {...item, 'situacao': situationOf(item)};
+        }(),
     ];
     header = {
       ...header,
@@ -288,6 +378,30 @@ class FakeLocationRepository implements LocationRepository {
   @override
   Future<Either<Failure, List<LocationModel>>> getSelectableLocations() async =>
       Right(locations);
+}
+
+class FakeSectionRepository implements SectionRepository {
+  final calls = <String>[];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  @override
+  Future<Either<Failure, List<SectionModel>>> getSelectableSections(
+    String locationId,
+  ) async {
+    calls.add(locationId);
+    return Right([
+      for (final e in (sectionsByLocation[locationId] ?? const {}).entries)
+        SectionModel(
+          id: e.key,
+          nome: e.value,
+          ativo: true,
+          criadoEm: DateTime.utc(2026),
+          atualizadoEm: DateTime.utc(2026),
+        ),
+    ]);
+  }
 }
 
 class FakeActiveRepository implements ActiveRepository {

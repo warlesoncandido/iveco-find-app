@@ -19,6 +19,24 @@ class IPagination extends StatefulWidget {
 }
 
 class _IPaginationState extends State<IPagination> {
+  /// Até 7 páginas mostra todas; acima disso, a primeira, a última e as vizinhas
+  /// da atual, com `null` no lugar dos saltos ("…"). Listas grandes (ex.: milhares
+  /// de itens do Inventário) não estouram a linha.
+  List<int?> _visiblePages() {
+    final total = widget.totalPage;
+    if (total <= 7) return [for (var p = 1; p <= total; p++) p];
+    final current = widget.currentPage.clamp(1, total);
+    final start = (current - 1).clamp(2, total - 1);
+    final end = (current + 1).clamp(2, total - 1);
+    return [
+      1,
+      if (start > 2) null,
+      for (var p = start; p <= end; p++) p,
+      if (end < total - 1) null,
+      total,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.totalPage <= 1) {
@@ -53,15 +71,22 @@ class _IPaginationState extends State<IPagination> {
           SizedBox(width: sm),
           Row(
             spacing: sm,
-            children: List.generate(widget.totalPage, (index) {
-              final page = index + 1;
-              return Text(
-                page.toString(),
-                style: page == widget.currentPage
-                    ? ITheme.styles.bodyBold()
-                    : ITheme.styles.bodyLight(),
-              );
-            }),
+            children: [
+              for (final page in _visiblePages())
+                page == null
+                    ? Text('…', style: ITheme.styles.bodyLight())
+                    : InkWell(
+                        onTap: page == widget.currentPage
+                            ? null
+                            : () => widget.onTapPage(page),
+                        child: Text(
+                          page.toString(),
+                          style: page == widget.currentPage
+                              ? ITheme.styles.bodyBold()
+                              : ITheme.styles.bodyLight(),
+                        ),
+                      ),
+            ],
           ),
           SizedBox(width: sm),
 

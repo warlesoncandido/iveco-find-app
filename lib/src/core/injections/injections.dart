@@ -203,13 +203,14 @@ class Injections {
     GetIt.instance.registerSingleton<InventoriesController>(
       InventoriesController(
         repository: GetIt.instance.get<InventoryRepository>(),
-        locationRepository: GetIt.instance.get<LocationRepository>(),
       ),
     );
     GetIt.instance.registerSingleton<InventoryDetailsController>(
       InventoryDetailsController(
         repository: GetIt.instance.get<InventoryRepository>(),
         activeRepository: GetIt.instance.get<ActiveRepository>(),
+        locationRepository: GetIt.instance.get<LocationRepository>(),
+        sectionRepository: GetIt.instance.get<SectionRepository>(),
       ),
     );
 

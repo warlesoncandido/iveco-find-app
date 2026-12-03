@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:iveco_find/l10n/app_localizations.dart';
 import 'package:iveco_find/src/core/theme/i_theme.dart';
 import 'package:iveco_find/src/core/theme/spaccing.dart';
 import 'package:iveco_find/src/modules/home/controllers/home_controller.dart';
-import 'package:iveco_find/src/modules/home/pages/inventory/components/inventory_add_out_of_place_dialog.dart';
+import 'package:iveco_find/src/modules/home/pages/inventory/components/inventory_add_active_dialog.dart';
+import 'package:iveco_find/src/modules/home/pages/inventory/components/inventory_found_section_dialog.dart';
 import 'package:iveco_find/src/modules/home/pages/inventory/components/inventory_item_tile.dart';
 import 'package:iveco_find/src/modules/home/pages/inventory/components/inventory_status_tag.dart';
 import 'package:iveco_find/src/modules/home/pages/inventory/controllers/inventory_details_controller.dart';
+import 'package:iveco_find/src/shared/components/i_pagination.dart';
 import 'package:iveco_find/src/shared/components/i_view.dart';
 import 'package:iveco_find/src/shared/enums/inventory_status.dart';
 import 'package:iveco_find/src/shared/enums/permission.dart';
@@ -16,8 +20,9 @@ import 'package:iveco_find/src/shared/models/inventory_summary_model.dart';
 import 'package:iveco_find/src/shared/utils/helpers/date_helper.dart';
 import 'package:iveco_find/src/shared/utils/messegers/snackbar_util.dart';
 
-/// Tela do Inventário: conferência (aberto) ou resultado somente leitura
-/// (encerrado com as Divergências; cancelado sem Divergências).
+/// Tela do Inventário geral: conferência (aberto) ou resultado somente leitura
+/// (encerrado com as Divergências; cancelado sem Divergências). Os itens vêm
+/// em páginas, com filtros Localidade → Setor (esperado), situação e busca.
 class InventoryDetailsPage extends StatefulWidget {
   final String inventoryId;
 
@@ -46,7 +51,8 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
       widget.canClose ??
       GetIt.instance.get<HomeController>().can(Permission.inventarioEncerrar);
 
-  final _filter = TextEditingController();
+  final _search = TextEditingController();
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -56,7 +62,8 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
 
   @override
   void dispose() {
-    _filter.dispose();
+    _debounce?.cancel();
+    _search.dispose();
     super.dispose();
   }
 
@@ -71,13 +78,54 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
   Future<void> _toggle(InventoryItemModel item) async =>
       _showError(await controller.toggle(item));
 
-  Future<void> _addOutOfPlace() async {
-    final active = await showInventoryAddOutOfPlaceDialog(
+  void _onSearch(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(
+      const Duration(milliseconds: 400),
+      () async => _showError(await controller.setQuery(value)),
+    );
+  }
+
+  Future<String?> _pickSection({
+    required String itemLabel,
+    String? locationId,
+    String? sectionId,
+  }) {
+    return showInventoryFoundSectionDialog(
+      context,
+      itemLabel: itemLabel,
+      loadLocations: controller.selectableLocations,
+      loadSections: controller.sectionsOf,
+      initialLocationId: locationId,
+      initialSectionId: sectionId,
+    );
+  }
+
+  /// "Encontrado em outro Setor": escolhe Localidade → Setor e marca lá.
+  Future<void> _foundElsewhere(InventoryItemModel item) async {
+    final sectionId = await _pickSection(
+      itemLabel: '${item.codigoInterno} · ${item.nome}',
+      locationId: item.localidadeEncontrada?.id ?? item.localidade.id,
+      sectionId: item.setorEncontrado?.id ?? item.setor.id,
+    );
+    if (sectionId == null || !mounted) return;
+    _showError(await controller.markFound(item.ativoId, sectionId));
+  }
+
+  /// "Adicionar ativo": busca o Ativo e pede o Setor onde foi encontrado.
+  Future<void> _addActive() async {
+    final active = await showInventoryAddActiveDialog(
       context,
       search: controller.searchActives,
     );
     if (active == null || !mounted) return;
-    _showError(await controller.addOutOfPlace(active.id));
+    final sectionId = await _pickSection(
+      itemLabel: '${active.codigoInterno} · ${active.nome}',
+      locationId: active.localidade.id,
+      sectionId: active.setor.id,
+    );
+    if (sectionId == null || !mounted) return;
+    _showError(await controller.markFound(active.id, sectionId));
   }
 
   Future<bool> _confirm(String title, String message, String action) async {
@@ -116,8 +164,8 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
     final ok = await _confirm(
       l.inventoryCloseTitle,
       l.inventoryCloseMessage(
-        inv.esperados,
-        inv.marcados,
+        inv.total,
+        inv.encontrados,
         inv.pendentes,
         inv.foraDoLugar,
       ),
@@ -151,9 +199,14 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
       listenable: controller,
       builder: (context, _) {
         final inv = controller.inventory;
+        final page = controller.pagination;
         return Scaffold(
           appBar: AppBar(
-            title: Text(inv?.localidade.nome ?? l.inventoriesTitle),
+            title: Text(
+              inv == null
+                  ? l.inventoriesTitle
+                  : l.inventoryTitleOf(DateHelper.formatDateTime(inv.abertoEm)),
+            ),
             actions: [
               IconButton(
                 key: const ValueKey('inventory-refresh'),
@@ -166,7 +219,14 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
           body: IView(
             behaviourPage: controller.behaviourPage,
             onRetry: () => controller.load(widget.inventoryId),
-            bottom: const SizedBox.shrink(),
+            bottom: page == null
+                ? const SizedBox.shrink()
+                : IPagination(
+                    currentPage: controller.currentPage,
+                    totalPage: page.calculateTotalPages,
+                    onTapPage: (p) async =>
+                        _showError(await controller.setPage(p)),
+                  ),
             floatingActionButton: const SizedBox.shrink(),
             child: inv == null ? const SizedBox.shrink() : _content(inv, l),
           ),
@@ -178,21 +238,18 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
   Widget _content(InventorySummaryModel inv, AppLocalizations l) {
     final entries = <Widget>[
       _header(inv, l),
-      if (inv.isOpen) ..._openActions(l),
-      ...switch (inv.status) {
-        InventoryStatus.encerrado => _divergences(l),
-        InventoryStatus.cancelado => [
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: sm),
-            child: Text(
-              l.inventoryCanceledNote,
-              style: ITheme.styles.bodySmallLight(),
-            ),
+      if (inv.isOpen) _openActions(l),
+      if (inv.status == InventoryStatus.cancelado)
+        Padding(
+          padding: EdgeInsets.only(top: sm),
+          child: Text(
+            l.inventoryCanceledNote,
+            style: ITheme.styles.bodySmallLight(),
           ),
-          ..._groupedItems(l, readOnly: true),
-        ],
-        InventoryStatus.aberto => _groupedItems(l, readOnly: false),
-      },
+        ),
+      _filters(inv, l),
+      if (controller.refreshing) const LinearProgressIndicator(minHeight: 2),
+      ..._groupedItems(l, readOnly: !inv.isOpen),
     ];
     return RefreshIndicator(
       onRefresh: _refresh,
@@ -219,7 +276,7 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
               children: [
                 Expanded(
                   child: Text(
-                    inv.localidade.nome,
+                    l.inventoryGeneral,
                     style: ITheme.styles.subTitleBold(),
                   ),
                 ),
@@ -251,15 +308,19 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
               runSpacing: sm,
               children: [
                 _stat(l.inventorySummaryExpected, inv.esperados),
-                _stat(l.inventorySummaryFound, inv.marcados),
-                if (inv.status != InventoryStatus.cancelado)
-                  _stat(l.inventorySummaryNotFound, inv.pendentes),
+                _stat(l.inventorySummaryFound, inv.encontrados),
                 _stat(l.inventorySummaryOutOfPlace, inv.foraDoLugar),
+                _stat(
+                  inv.status == InventoryStatus.encerrado
+                      ? l.inventorySummaryNotFound
+                      : l.inventorySummaryPending,
+                  inv.pendentes,
+                ),
               ],
             ),
             if (inv.isOpen) ...[
               LinearProgressIndicator(value: inv.progress),
-              Text(l.inventoryProgress(inv.marcados, inv.esperados)),
+              Text(l.inventoryProgress(inv.conferidos, inv.total)),
             ],
           ],
         ),
@@ -277,17 +338,17 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
     );
   }
 
-  List<Widget> _openActions(AppLocalizations l) {
-    return [
-      SizedBox(height: md),
-      Wrap(
+  Widget _openActions(AppLocalizations l) {
+    return Padding(
+      padding: EdgeInsets.only(top: md),
+      child: Wrap(
         spacing: sm,
         runSpacing: sm,
         children: [
           OutlinedButton.icon(
-            onPressed: _addOutOfPlace,
+            onPressed: _addActive,
             icon: const Icon(Icons.add_location_alt_outlined),
-            label: Text(l.inventoryAddOutOfPlace),
+            label: Text(l.inventoryAddActive),
           ),
           if (_canClose) ...[
             FilledButton.icon(
@@ -305,17 +366,100 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
           ],
         ],
       ),
-      SizedBox(height: md),
-      TextField(
-        key: const ValueKey('inventory-filter'),
-        controller: _filter,
-        onChanged: controller.setQuery,
-        decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search),
-          labelText: l.inventoryFilter,
-        ),
+    );
+  }
+
+  Widget _filters(InventorySummaryModel inv, AppLocalizations l) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: md),
+      child: Wrap(
+        spacing: md,
+        runSpacing: sm,
+        children: [
+          SizedBox(
+            width: 240,
+            child: DropdownButtonFormField<String?>(
+              key: const ValueKey('inventory-filter-location'),
+              initialValue: controller.locationId,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l.inventoryLocation),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(l.inventoryAllLocations),
+                ),
+                for (final loc in controller.locations)
+                  DropdownMenuItem<String?>(
+                    value: loc.id,
+                    child: Text(loc.nome),
+                  ),
+              ],
+              onChanged: (v) async =>
+                  _showError(await controller.setLocationFilter(v)),
+            ),
+          ),
+          SizedBox(
+            width: 240,
+            child: DropdownButtonFormField<String?>(
+              // Recriado ao trocar de Localidade: o Setor volta para "todos".
+              key: ValueKey(
+                'inventory-filter-section-${controller.locationId}',
+              ),
+              initialValue: controller.sectionId,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l.inventorySection),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(l.inventoryAllSections),
+                ),
+                for (final s in controller.sections)
+                  DropdownMenuItem<String?>(value: s.id, child: Text(s.nome)),
+              ],
+              onChanged: controller.locationId == null
+                  ? null
+                  : (v) async =>
+                        _showError(await controller.setSectionFilter(v)),
+            ),
+          ),
+          SizedBox(
+            width: 220,
+            child: DropdownButtonFormField<InventoryItemSituation?>(
+              // Recriado ao encerrar/cancelar: as opções mudam com o status.
+              key: ValueKey('inventory-filter-situation-${inv.status.value}'),
+              initialValue: controller.situation,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l.inventorySituation),
+              items: [
+                DropdownMenuItem<InventoryItemSituation?>(
+                  value: null,
+                  child: Text(l.inventoryAllSituations),
+                ),
+                for (final s in InventoryItemSituation.forStatus(inv.status))
+                  DropdownMenuItem<InventoryItemSituation?>(
+                    value: s,
+                    child: Text(s.label(l)),
+                  ),
+              ],
+              onChanged: (v) async =>
+                  _showError(await controller.setSituation(v)),
+            ),
+          ),
+          SizedBox(
+            width: 320,
+            child: TextField(
+              key: const ValueKey('inventory-filter'),
+              controller: _search,
+              onChanged: _onSearch,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                labelText: l.inventoryFilter,
+              ),
+            ),
+          ),
+        ],
       ),
-    ];
+    );
   }
 
   List<Widget> _groupedItems(AppLocalizations l, {required bool readOnly}) {
@@ -333,7 +477,7 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
         Padding(
           padding: EdgeInsets.only(top: md, bottom: xs),
           child: Text(
-            '${entry.value.name} (${entry.value.items.where((i) => i.isFound).length}/${entry.value.items.length})',
+            entry.value.name,
             style: ITheme.styles.bodyBold(color: ITheme.colors.primary),
           ),
         ),
@@ -342,28 +486,9 @@ class _InventoryDetailsPageState extends State<InventoryDetailsPage> {
             item: item,
             busy: controller.busy.contains(item.ativoId),
             onToggle: readOnly ? null : () => _toggle(item),
+            onFoundElsewhere: readOnly ? null : () => _foundElsewhere(item),
           ),
       ],
-    ];
-  }
-
-  List<Widget> _divergences(AppLocalizations l) {
-    final list = controller.divergences;
-    return [
-      Padding(
-        padding: EdgeInsets.only(top: md, bottom: xs),
-        child: Text(
-          l.inventoryDivergencesTitle,
-          style: ITheme.styles.subTitleBold(),
-        ),
-      ),
-      if (list.isEmpty)
-        Padding(
-          padding: EdgeInsets.all(md),
-          child: Text(l.inventoryNoDivergences),
-        )
-      else
-        for (final item in list) InventoryItemTile(item: item, onToggle: null),
     ];
   }
 }

@@ -35,7 +35,9 @@ class InventoryCardComponent extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      item.localidade.nome,
+                      l.inventoryTitleOf(
+                        DateHelper.formatDateTime(item.abertoEm),
+                      ),
                       style: ITheme.styles.bodyBold(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -55,7 +57,7 @@ class InventoryCardComponent extends StatelessWidget {
                 style: ITheme.styles.bodySmallLight(),
               ),
               Text(
-                '${l.inventoryProgress(item.marcados, item.esperados)} · '
+                '${l.inventoryProgress(item.conferidos, item.total)} · '
                 '${l.inventoryOutOfPlaceCount(item.foraDoLugar)}',
                 style: ITheme.styles.bodySmallRegular(),
               ),

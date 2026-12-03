@@ -8,7 +8,7 @@ import 'package:iveco_find/src/shared/models/inventory_summary_model.dart';
 import 'package:iveco_find/src/shared/models/pagination_model.dart';
 import 'package:iveco_find/src/shared/utils/failure.dart';
 
-/// Inventário por Localidade (`/api/v1/inventarios`).
+/// Inventário geral (`/api/v1/inventarios`).
 class InventoryRepository {
   final ClientDio dio;
   InventoryRepository({required this.dio});
@@ -17,9 +17,11 @@ class InventoryRepository {
   static const closed = 'INVENTARIO_ENCERRADO';
   static const unavailableActive = 'ATIVO_INDISPONIVEL_INVENTARIO';
 
+  /// Itens por página (o mesmo que `PaginationModel.calculateTotalPages` assume).
+  static const pageSize = 25;
+
   Future<Either<Failure, PaginationModel>> getInventories({
     required int page,
-    String? locationId,
     InventoryStatus? status,
   }) async {
     try {
@@ -28,8 +30,7 @@ class InventoryRepository {
         isAuth: true,
         queryParameters: {
           'pagina': page,
-          'tamanhoPagina': 25,
-          if (locationId != null) 'localidadeId': locationId,
+          'tamanhoPagina': pageSize,
           if (status != null) 'status': status.value,
         },
       );
@@ -48,15 +49,10 @@ class InventoryRepository {
     }
   }
 
-  Future<Either<Failure, InventorySummaryModel>> openInventory(
-    String locationId,
-  ) async {
+  /// Abre o Inventário geral (sem corpo): a lista esperada tem todos os Ativos.
+  Future<Either<Failure, InventorySummaryModel>> openInventory() async {
     try {
-      final result = await dio.post(
-        '/api/v1/inventarios',
-        isAuth: true,
-        data: {'localidadeId': locationId},
-      );
+      final result = await dio.post('/api/v1/inventarios', isAuth: true);
       return Right(InventorySummaryModel.fromJson(result.data));
     } catch (e) {
       return Left(_failure(e, L10n.current.inventoryOpenError));
@@ -72,31 +68,56 @@ class InventoryRepository {
     }
   }
 
-  Future<Either<Failure, List<InventoryItemModel>>> getItems(String id) async {
+  /// Uma página dos itens; `locationId` e `sectionId` filtram pelo Setor esperado.
+  Future<Either<Failure, PaginationModel>> getItems(
+    String id, {
+    required int page,
+    String? locationId,
+    String? sectionId,
+    InventoryItemSituation? situation,
+    String? query,
+  }) async {
     try {
+      final q = query?.trim() ?? '';
       final result = await dio.get(
         '/api/v1/inventarios/$id/itens',
         isAuth: true,
+        queryParameters: {
+          'pagina': page,
+          'tamanhoPagina': pageSize,
+          if (locationId != null) 'localidadeId': locationId,
+          if (sectionId != null) 'setorId': sectionId,
+          if (situation != null) 'situacao': situation.value,
+          if (q.isNotEmpty) 'q': q,
+        },
       );
       return Right(
-        (result.data as List)
-            .map((e) => InventoryItemModel.fromJson(e as Map<String, dynamic>))
-            .toList(),
+        PaginationModel.fromJson(
+          result.data,
+          list: (result.data['itens'] as List)
+              .map(
+                (e) => InventoryItemModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList(),
+        ),
       );
     } catch (e) {
       return Left(_failure(e, L10n.current.inventoryFetchError));
     }
   }
 
-  /// Marca o Ativo como encontrado (fora da lista: entra como fora do lugar).
+  /// Marca o Ativo como encontrado no Setor `sectionId`. Fora da lista (criado
+  /// depois da abertura): entra já marcado. Devolve o item atualizado.
   Future<Either<Failure, InventoryItemModel>> markFound(
     String id,
     String activeId,
+    String sectionId,
   ) async {
     try {
       final result = await dio.put(
         '/api/v1/inventarios/$id/itens/$activeId/encontrado',
         isAuth: true,
+        data: {'setorId': sectionId},
       );
       return Right(InventoryItemModel.fromJson(result.data));
     } catch (e) {
