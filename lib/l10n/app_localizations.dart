@@ -1778,6 +1778,24 @@ abstract class AppLocalizations {
   /// **'Carregando páginas…'**
   String get attachmentRendering;
 
+  /// No description provided for @attachmentPasteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cole uma imagem ou PDF com {shortcut}'**
+  String attachmentPasteHint(String shortcut);
+
+  /// No description provided for @attachmentPasteEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada para colar: copie uma imagem ou um PDF.'**
+  String get attachmentPasteEmpty;
+
+  /// No description provided for @attachmentPasteUnsupported.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formato não suportado: use PDF, JPG, PNG ou WEBP.'**
+  String get attachmentPasteUnsupported;
+
   /// No description provided for @drawerInventories.
   ///
   /// In pt, this message translates to:

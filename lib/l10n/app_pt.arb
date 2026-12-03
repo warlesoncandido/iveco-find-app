@@ -419,6 +419,16 @@
   "attachmentPreparing": "Preparando arquivo…",
   "attachmentOpenExternal": "Abrir em outro app",
   "attachmentRendering": "Carregando páginas…",
+  "attachmentPasteHint": "Cole uma imagem ou PDF com {shortcut}",
+  "@attachmentPasteHint": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "attachmentPasteEmpty": "Nada para colar: copie uma imagem ou um PDF.",
+  "attachmentPasteUnsupported": "Formato não suportado: use PDF, JPG, PNG ou WEBP.",
   "drawerInventories": "Inventários",
   "inventoriesTitle": "Inventários",
   "inventoryOpen": "Abrir inventário",

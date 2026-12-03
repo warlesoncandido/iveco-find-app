@@ -926,6 +926,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get attachmentRendering => 'Carregando páginas…';
 
   @override
+  String attachmentPasteHint(String shortcut) {
+    return 'Cole uma imagem ou PDF com $shortcut';
+  }
+
+  @override
+  String get attachmentPasteEmpty =>
+      'Nada para colar: copie uma imagem ou um PDF.';
+
+  @override
+  String get attachmentPasteUnsupported =>
+      'Formato não suportado: use PDF, JPG, PNG ou WEBP.';
+
+  @override
   String get drawerInventories => 'Inventários';
 
   @override
