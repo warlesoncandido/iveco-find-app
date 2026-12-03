@@ -1,7 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -11,6 +11,7 @@ import 'package:iveco_find/src/core/theme/spaccing.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/controllers/active_attachments_controller.dart';
 import 'package:iveco_find/src/shared/models/attachment_model.dart';
 import 'package:iveco_find/src/shared/pages/error_page.dart';
+import 'package:iveco_find/src/shared/services/clipboard_attachment/clipboard_attachment.dart';
 import 'package:iveco_find/src/shared/utils/behaviour_page.dart';
 import 'package:iveco_find/src/shared/utils/helpers/date_helper.dart';
 import 'package:iveco_find/src/shared/utils/helpers/platform_helper.dart';
@@ -18,7 +19,11 @@ import 'package:iveco_find/src/shared/utils/messegers/snackbar_util.dart';
 
 /// Aba "Arquivos" da ficha do Ativo. Enviar, renomear e remover só com [canEdit]
 /// (`ativos:escrever` e Ativo não Baixado); listar e abrir valem para todos.
-class ActiveAttachmentsTab extends StatelessWidget {
+///
+/// No desktop e na web, com [canEdit], Ctrl+V (⌘V no macOS) anexa a imagem
+/// copiada (captura) ou o arquivo PDF/imagem copiado, pelo mesmo fluxo do botão
+/// (categoria → envio).
+class ActiveAttachmentsTab extends StatefulWidget {
   final ActiveAttachmentsController controller;
   final bool canEdit;
 
@@ -31,16 +36,149 @@ class ActiveAttachmentsTab extends StatelessWidget {
   )?
   openViewer;
 
+  /// Leitor da área de transferência. Padrão: o da plataforma no desktop/web;
+  /// no Android/iOS não há colar (testes injetam um falso).
+  final ClipboardAttachmentReader? clipboardReader;
+
   const ActiveAttachmentsTab({
     super.key,
     required this.controller,
     required this.canEdit,
     this.openViewer,
+    this.clipboardReader,
   });
 
   /// Câmera só no app Android/iOS (na web, o seletor de arquivos basta).
   static bool get cameraAvailable =>
       !PlatformHelper.isWeb && PlatformHelper.isMobile;
+
+  /// Colar com o teclado: desktop e web num computador (no celular, app ou
+  /// navegador, não há atalho).
+  static bool get pasteAvailable =>
+      PlatformHelper.isDesktop ||
+      (PlatformHelper.isWeb && !PlatformHelper.isMobile);
+
+  @override
+  State<ActiveAttachmentsTab> createState() => _ActiveAttachmentsTabState();
+}
+
+class _ActiveAttachmentsTabState extends State<ActiveAttachmentsTab> {
+  ActiveAttachmentsController get controller => widget.controller;
+  bool get canEdit => widget.canEdit;
+
+  ClipboardAttachmentReader? get _reader =>
+      widget.clipboardReader ??
+      (ActiveAttachmentsTab.pasteAvailable
+          ? const PlatformClipboardAttachmentReader()
+          : null);
+
+  /// Cancela a escuta atual (atalho ou evento `paste`); `null` sem escuta.
+  void Function()? _stopPaste;
+
+  /// Lendo a área de transferência: um segundo Ctrl+V não abre outro diálogo.
+  bool _pasting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncPaste();
+  }
+
+  @override
+  void didUpdateWidget(covariant ActiveAttachmentsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.canEdit != widget.canEdit ||
+        oldWidget.clipboardReader != widget.clipboardReader) {
+      _stopPaste?.call();
+      _stopPaste = null;
+      _syncPaste();
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopPaste?.call();
+    super.dispose();
+  }
+
+  /// Só escuta o colar com [canEdit] e um leitor (desktop/web).
+  void _syncPaste() {
+    final reader = _reader;
+    if (!canEdit || reader == null) return;
+    if (reader.viaPasteEvent) {
+      _stopPaste = reader.listen(_handlePaste);
+    } else {
+      bool handler(KeyEvent event) => _onKey(event, reader);
+      HardwareKeyboard.instance.addHandler(handler);
+      _stopPaste = () => HardwareKeyboard.instance.removeHandler(handler);
+    }
+  }
+
+  static bool get _isApple =>
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
+  bool _onKey(KeyEvent event, ClipboardAttachmentReader reader) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.keyV) {
+      return false;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    final modifier = _isApple
+        ? keyboard.isMetaPressed
+        : keyboard.isControlPressed;
+    if (!modifier || keyboard.isAltPressed || keyboard.isShiftPressed) {
+      return false;
+    }
+    if (!_canPaste()) return false;
+    _handlePaste(reader.read);
+    return true;
+  }
+
+  /// Regras para ignorar o colar: sem permissão, aba sem lista, ocupado (enviando
+  /// ou abrindo um Anexo), outra rota/diálogo por cima ou campo de texto com
+  /// foco (o colar é dele).
+  bool _canPaste() {
+    if (!mounted || !canEdit || _pasting) return false;
+    // Abrindo um Anexo: o visualizador iria por cima do diálogo de categoria.
+    if (controller.behaviour != Behaviour.success ||
+        controller.busy ||
+        controller.openingId != null) {
+      return false;
+    }
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused != null &&
+        (focused.widget is EditableText ||
+            focused.findAncestorWidgetOfExactType<EditableText>() != null)) {
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _handlePaste(
+    Future<ClipboardPasteResult> Function() read,
+  ) async {
+    if (!_canPaste()) return;
+    _pasting = true;
+    final ClipboardPasteResult result;
+    try {
+      result = await read();
+    } finally {
+      _pasting = false;
+    }
+    if (!mounted) return;
+    final l = AppLocalizations.of(context)!;
+    switch (result.status) {
+      case ClipboardPasteStatus.empty:
+        SnackbarUtil.showError(context, message: l.attachmentPasteEmpty);
+      case ClipboardPasteStatus.unsupported:
+        SnackbarUtil.showError(context, message: l.attachmentPasteUnsupported);
+      case ClipboardPasteStatus.file:
+        // O estado pode ter mudado durante a leitura.
+        if (!_canPaste()) return;
+        await _send(context, result.file!);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +249,26 @@ class ActiveAttachmentsTab extends StatelessWidget {
             SizedBox(height: xs),
             LinearProgressIndicator(value: controller.uploadProgress),
           ],
+          if (canEdit && _reader != null) ...[
+            SizedBox(height: xs),
+            Row(
+              key: const Key('attachment-paste-hint'),
+              children: [
+                Icon(
+                  Icons.content_paste,
+                  size: 16,
+                  color: ITheme.colors.cinza145,
+                ),
+                SizedBox(width: xs),
+                Expanded(
+                  child: Text(
+                    l.attachmentPasteHint(_isApple ? '⌘V' : 'Ctrl+V'),
+                    style: ITheme.styles.bodyLight(),
+                  ),
+                ),
+              ],
+            ),
+          ],
           SizedBox(height: sm),
           if (items.isEmpty)
             Padding(
@@ -177,7 +335,7 @@ class ActiveAttachmentsTab extends StatelessWidget {
 
   Future<void> _add(BuildContext context) async {
     final l = AppLocalizations.of(context)!;
-    final source = cameraAvailable
+    final source = ActiveAttachmentsTab.cameraAvailable
         ? await showModalBottomSheet<String>(
             context: context,
             builder: (context) => SafeArea(
@@ -203,7 +361,12 @@ class ActiveAttachmentsTab extends StatelessWidget {
 
     final file = source == 'camera' ? await _takePhoto() : await _pickFile();
     if (file == null || !context.mounted) return;
+    await _send(context, file);
+  }
 
+  /// Categoria → envio (compactação, limite e progresso ficam no controller).
+  Future<void> _send(BuildContext context, PickedAttachmentFile file) async {
+    final l = AppLocalizations.of(context)!;
     final category = await _askCategory(context, file.name);
     if (category == null || !context.mounted) return;
 
@@ -313,7 +476,7 @@ class ActiveAttachmentsTab extends StatelessWidget {
       },
     );
     if (bytes == null || !context.mounted) return;
-    final open = openViewer;
+    final open = widget.openViewer;
     if (open != null) {
       open(context, a, bytes);
     } else {

@@ -1565,6 +1565,16 @@ file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/mod
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/dashboard/controllers/dashboard_controller.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/dashboard/pages/dashboard_page.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/home_page.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/components/inventory_add_active_dialog.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/components/inventory_card_component.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/components/inventory_found_section_dialog.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/components/inventory_item_tile.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/components/inventory_status_tag.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/controllers/inventories_controller.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/controllers/inventory_details_controller.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/inventory_module.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/pages/inventories_page.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/inventory/pages/inventory_details_page.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/location/components/location_card_component.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/location/components/section_card_component.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/modules/home/pages/location/controllers/add_or_edit_location_controller.dart
@@ -1608,6 +1618,7 @@ file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/sha
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/components/i_text_field.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/components/i_view.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/enums/active_status.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/enums/inventory_status.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/enums/local_storage_keys.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/enums/movement_type.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/enums/permission.dart
@@ -1619,6 +1630,8 @@ file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/sha
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/models/auth_model.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/models/category_model.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/models/dashboard_summary_model.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/models/inventory_item_model.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/models/inventory_summary_model.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/models/location_count_model.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/models/location_model.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/models/pagination_model.dart
@@ -1642,6 +1655,7 @@ file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/sha
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/repositories/auth_repository.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/repositories/category_repository.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/repositories/dashboard_repository.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/repositories/inventory_repository.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/repositories/location_repository.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/repositories/section_repository.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/repositories/supplier_repository.dart
@@ -1652,6 +1666,8 @@ file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/sha
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/services/attachment_compressor.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/services/attachment_opener/attachment_opener.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/services/attachment_opener/attachment_opener_web.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/services/clipboard_attachment/clipboard_attachment.dart
+file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/services/clipboard_attachment/clipboard_attachment_web.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/utils/behaviour_page.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/utils/failure.dart
 file:///Users/warlesoncandido/Documents/development/iveco/iveco_find/lib/src/shared/utils/formatters/cnpj_formatter.dart

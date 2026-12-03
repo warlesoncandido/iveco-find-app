@@ -1777,6 +1777,425 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Carregando páginas…'**
   String get attachmentRendering;
+
+  /// No description provided for @attachmentPasteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cole uma imagem ou PDF com {shortcut}'**
+  String attachmentPasteHint(String shortcut);
+
+  /// No description provided for @attachmentPasteEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada para colar: copie uma imagem ou um PDF.'**
+  String get attachmentPasteEmpty;
+
+  /// No description provided for @attachmentPasteUnsupported.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formato não suportado: use PDF, JPG, PNG ou WEBP.'**
+  String get attachmentPasteUnsupported;
+
+  /// No description provided for @drawerInventories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inventários'**
+  String get drawerInventories;
+
+  /// No description provided for @inventoriesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inventários'**
+  String get inventoriesTitle;
+
+  /// No description provided for @inventoryOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir inventário'**
+  String get inventoryOpen;
+
+  /// No description provided for @inventoryOpenMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abre o inventário geral. A lista esperada é tirada agora, com todos os ativos e o setor de cada um.'**
+  String get inventoryOpenMessage;
+
+  /// No description provided for @inventoryOpenSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inventário aberto!'**
+  String get inventoryOpenSuccess;
+
+  /// No description provided for @inventoryLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Localidade'**
+  String get inventoryLocation;
+
+  /// No description provided for @inventoryAllLocations.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as localidades'**
+  String get inventoryAllLocations;
+
+  /// No description provided for @inventoryAllStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os status'**
+  String get inventoryAllStatus;
+
+  /// No description provided for @inventoriesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum inventário encontrado'**
+  String get inventoriesEmpty;
+
+  /// No description provided for @inventoryStatusOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberto'**
+  String get inventoryStatusOpen;
+
+  /// No description provided for @inventoryStatusClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrado'**
+  String get inventoryStatusClosed;
+
+  /// No description provided for @inventoryStatusCanceled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get inventoryStatusCanceled;
+
+  /// No description provided for @inventoryDivergenceNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontrado'**
+  String get inventoryDivergenceNotFound;
+
+  /// No description provided for @inventoryDivergenceOutOfPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora do lugar'**
+  String get inventoryDivergenceOutOfPlace;
+
+  /// No description provided for @inventoryOpenedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberto por {name} em {date}'**
+  String inventoryOpenedBy(String name, String date);
+
+  /// No description provided for @inventoryClosedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrado por {name} em {date}'**
+  String inventoryClosedBy(String name, String date);
+
+  /// No description provided for @inventoryCanceledBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado por {name} em {date}'**
+  String inventoryCanceledBy(String name, String date);
+
+  /// No description provided for @inventoryProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{found} de {expected} conferidos'**
+  String inventoryProgress(int found, int expected);
+
+  /// No description provided for @inventoryOutOfPlaceCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum fora do lugar} =1{1 fora do lugar} other{{count} fora do lugar}}'**
+  String inventoryOutOfPlaceCount(int count);
+
+  /// No description provided for @inventoryFilter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar por código, patrimônio ou nome'**
+  String get inventoryFilter;
+
+  /// No description provided for @inventoryRefresh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get inventoryRefresh;
+
+  /// No description provided for @inventorySearchActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar ativo por código ou nome'**
+  String get inventorySearchActive;
+
+  /// No description provided for @inventorySearchEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum ativo encontrado'**
+  String get inventorySearchEmpty;
+
+  /// No description provided for @inventoryClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar'**
+  String get inventoryClose;
+
+  /// No description provided for @inventoryCloseTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar inventário'**
+  String get inventoryCloseTitle;
+
+  /// No description provided for @inventoryCloseMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{expected} itens: {found} encontrados no lugar e {outOfPlace} em outro setor.\n\n{notFound} serão registrados como não encontrados e {outOfPlace} como fora do lugar. Depois disso o inventário fica somente leitura.'**
+  String inventoryCloseMessage(
+    int expected,
+    int found,
+    int notFound,
+    int outOfPlace,
+  );
+
+  /// No description provided for @inventoryCloseSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inventário encerrado!'**
+  String get inventoryCloseSuccess;
+
+  /// No description provided for @inventoryCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar inventário'**
+  String get inventoryCancel;
+
+  /// No description provided for @inventoryCancelMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O inventário fica cancelado, sem divergências e somente leitura. Um novo inventário poderá ser aberto.'**
+  String get inventoryCancelMessage;
+
+  /// No description provided for @inventoryCancelSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inventário cancelado!'**
+  String get inventoryCancelSuccess;
+
+  /// No description provided for @inventoryBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get inventoryBack;
+
+  /// No description provided for @inventoryFoundBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encontrado por {name} em {date}'**
+  String inventoryFoundBy(String name, String date);
+
+  /// No description provided for @inventoryNotMarked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não marcado'**
+  String get inventoryNotMarked;
+
+  /// No description provided for @inventoryKitOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Kit {code}'**
+  String inventoryKitOf(String code);
+
+  /// No description provided for @inventoryIsKit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Kit'**
+  String get inventoryIsKit;
+
+  /// No description provided for @inventoryPatrimony.
+  ///
+  /// In pt, this message translates to:
+  /// **'Patrimônio {value}'**
+  String inventoryPatrimony(String value);
+
+  /// No description provided for @inventoryItemsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum item'**
+  String get inventoryItemsEmpty;
+
+  /// No description provided for @inventoryCanceledNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inventário cancelado: somente leitura, sem divergências.'**
+  String get inventoryCanceledNote;
+
+  /// No description provided for @inventorySummaryExpected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esperados'**
+  String get inventorySummaryExpected;
+
+  /// No description provided for @inventorySummaryFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encontrados'**
+  String get inventorySummaryFound;
+
+  /// No description provided for @inventorySummaryNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontrados'**
+  String get inventorySummaryNotFound;
+
+  /// No description provided for @inventorySummaryOutOfPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora do lugar'**
+  String get inventorySummaryOutOfPlace;
+
+  /// No description provided for @inventoriesFetchError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao buscar os inventários.'**
+  String get inventoriesFetchError;
+
+  /// No description provided for @inventoryFetchError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar o inventário.'**
+  String get inventoryFetchError;
+
+  /// No description provided for @inventoryOpenError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao abrir o inventário.'**
+  String get inventoryOpenError;
+
+  /// No description provided for @inventoryMarkError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao marcar o item.'**
+  String get inventoryMarkError;
+
+  /// No description provided for @inventoryCloseError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao encerrar o inventário.'**
+  String get inventoryCloseError;
+
+  /// No description provided for @inventoryCancelError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao cancelar o inventário.'**
+  String get inventoryCancelError;
+
+  /// No description provided for @inventoryAlreadyOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já existe um inventário aberto.'**
+  String get inventoryAlreadyOpen;
+
+  /// No description provided for @inventoryClosedError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este inventário já foi encerrado ou cancelado.'**
+  String get inventoryClosedError;
+
+  /// No description provided for @inventoryActiveUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo excluído ou baixado não entra no inventário.'**
+  String get inventoryActiveUnavailable;
+
+  /// No description provided for @inventoryTitleOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inventário de {date}'**
+  String inventoryTitleOf(String date);
+
+  /// No description provided for @inventoryGeneral.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inventário geral'**
+  String get inventoryGeneral;
+
+  /// No description provided for @inventorySection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Setor'**
+  String get inventorySection;
+
+  /// No description provided for @inventoryAllSections.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os setores'**
+  String get inventoryAllSections;
+
+  /// No description provided for @inventorySituation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Situação'**
+  String get inventorySituation;
+
+  /// No description provided for @inventoryAllSituations.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as situações'**
+  String get inventoryAllSituations;
+
+  /// No description provided for @inventorySituationPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pendente'**
+  String get inventorySituationPending;
+
+  /// No description provided for @inventorySituationFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encontrado'**
+  String get inventorySituationFound;
+
+  /// No description provided for @inventorySummaryPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pendentes'**
+  String get inventorySummaryPending;
+
+  /// No description provided for @inventoryFoundAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encontrado em {place}'**
+  String inventoryFoundAt(String place);
+
+  /// No description provided for @inventoryFoundElsewhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encontrado em outro setor'**
+  String get inventoryFoundElsewhere;
+
+  /// No description provided for @inventoryFoundSectionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde foi encontrado?'**
+  String get inventoryFoundSectionTitle;
+
+  /// No description provided for @inventoryMarkFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar encontrado'**
+  String get inventoryMarkFound;
+
+  /// No description provided for @inventoryAddActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar ativo'**
+  String get inventoryAddActive;
+
+  /// No description provided for @inventoryAddActiveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar ativo encontrado'**
+  String get inventoryAddActiveTitle;
 }
 
 class _AppLocalizationsDelegate

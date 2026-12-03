@@ -927,4 +927,254 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get attachmentRendering => 'Cargando páginas…';
+
+  @override
+  String attachmentPasteHint(String shortcut) {
+    return 'Pegue una imagen o PDF con $shortcut';
+  }
+
+  @override
+  String get attachmentPasteEmpty =>
+      'Nada para pegar: copie una imagen o un PDF.';
+
+  @override
+  String get attachmentPasteUnsupported =>
+      'Formato no admitido: use PDF, JPG, PNG o WEBP.';
+
+  @override
+  String get drawerInventories => 'Inventarios';
+
+  @override
+  String get inventoriesTitle => 'Inventarios';
+
+  @override
+  String get inventoryOpen => 'Abrir inventario';
+
+  @override
+  String get inventoryOpenMessage =>
+      'Abre el inventario general. La lista esperada se toma ahora, con todos los activos y el sector de cada uno.';
+
+  @override
+  String get inventoryOpenSuccess => '¡Inventario abierto!';
+
+  @override
+  String get inventoryLocation => 'Localidad';
+
+  @override
+  String get inventoryAllLocations => 'Todas las localidades';
+
+  @override
+  String get inventoryAllStatus => 'Todos los estados';
+
+  @override
+  String get inventoriesEmpty => 'Ningún inventario encontrado';
+
+  @override
+  String get inventoryStatusOpen => 'Abierto';
+
+  @override
+  String get inventoryStatusClosed => 'Cerrado';
+
+  @override
+  String get inventoryStatusCanceled => 'Cancelado';
+
+  @override
+  String get inventoryDivergenceNotFound => 'No encontrado';
+
+  @override
+  String get inventoryDivergenceOutOfPlace => 'Fuera de lugar';
+
+  @override
+  String inventoryOpenedBy(String name, String date) {
+    return 'Abierto por $name el $date';
+  }
+
+  @override
+  String inventoryClosedBy(String name, String date) {
+    return 'Cerrado por $name el $date';
+  }
+
+  @override
+  String inventoryCanceledBy(String name, String date) {
+    return 'Cancelado por $name el $date';
+  }
+
+  @override
+  String inventoryProgress(int found, int expected) {
+    return '$found de $expected verificados';
+  }
+
+  @override
+  String inventoryOutOfPlaceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fuera de lugar',
+      one: '1 fuera de lugar',
+      zero: 'Ninguno fuera de lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inventoryFilter => 'Filtrar por código, patrimonio o nombre';
+
+  @override
+  String get inventoryRefresh => 'Actualizar';
+
+  @override
+  String get inventorySearchActive => 'Buscar activo por código o nombre';
+
+  @override
+  String get inventorySearchEmpty => 'Ningún activo encontrado';
+
+  @override
+  String get inventoryClose => 'Cerrar';
+
+  @override
+  String get inventoryCloseTitle => 'Cerrar inventario';
+
+  @override
+  String inventoryCloseMessage(
+    int expected,
+    int found,
+    int notFound,
+    int outOfPlace,
+  ) {
+    return '$expected ítems: $found encontrados en su lugar y $outOfPlace en otro sector.\n\n$notFound se registrarán como no encontrados y $outOfPlace como fuera de lugar. Después el inventario queda solo de lectura.';
+  }
+
+  @override
+  String get inventoryCloseSuccess => '¡Inventario cerrado!';
+
+  @override
+  String get inventoryCancel => 'Cancelar inventario';
+
+  @override
+  String get inventoryCancelMessage =>
+      'El inventario queda cancelado, sin divergencias y solo de lectura. Se podrá abrir un nuevo inventario.';
+
+  @override
+  String get inventoryCancelSuccess => '¡Inventario cancelado!';
+
+  @override
+  String get inventoryBack => 'Volver';
+
+  @override
+  String inventoryFoundBy(String name, String date) {
+    return 'Encontrado por $name el $date';
+  }
+
+  @override
+  String get inventoryNotMarked => 'No marcado';
+
+  @override
+  String inventoryKitOf(String code) {
+    return 'Kit $code';
+  }
+
+  @override
+  String get inventoryIsKit => 'Kit';
+
+  @override
+  String inventoryPatrimony(String value) {
+    return 'Patrimonio $value';
+  }
+
+  @override
+  String get inventoryItemsEmpty => 'Ningún ítem';
+
+  @override
+  String get inventoryCanceledNote =>
+      'Inventario cancelado: solo lectura, sin divergencias.';
+
+  @override
+  String get inventorySummaryExpected => 'Esperados';
+
+  @override
+  String get inventorySummaryFound => 'Encontrados';
+
+  @override
+  String get inventorySummaryNotFound => 'No encontrados';
+
+  @override
+  String get inventorySummaryOutOfPlace => 'Fuera de lugar';
+
+  @override
+  String get inventoriesFetchError => 'Error al buscar los inventarios.';
+
+  @override
+  String get inventoryFetchError => 'Error al cargar el inventario.';
+
+  @override
+  String get inventoryOpenError => 'Error al abrir el inventario.';
+
+  @override
+  String get inventoryMarkError => 'Error al marcar el ítem.';
+
+  @override
+  String get inventoryCloseError => 'Error al cerrar el inventario.';
+
+  @override
+  String get inventoryCancelError => 'Error al cancelar el inventario.';
+
+  @override
+  String get inventoryAlreadyOpen => 'Ya existe un inventario abierto.';
+
+  @override
+  String get inventoryClosedError =>
+      'Este inventario ya fue cerrado o cancelado.';
+
+  @override
+  String get inventoryActiveUnavailable =>
+      'Un activo eliminado o dado de baja no entra en el inventario.';
+
+  @override
+  String inventoryTitleOf(String date) {
+    return 'Inventario del $date';
+  }
+
+  @override
+  String get inventoryGeneral => 'Inventario general';
+
+  @override
+  String get inventorySection => 'Sector';
+
+  @override
+  String get inventoryAllSections => 'Todos los sectores';
+
+  @override
+  String get inventorySituation => 'Situación';
+
+  @override
+  String get inventoryAllSituations => 'Todas las situaciones';
+
+  @override
+  String get inventorySituationPending => 'Pendiente';
+
+  @override
+  String get inventorySituationFound => 'Encontrado';
+
+  @override
+  String get inventorySummaryPending => 'Pendientes';
+
+  @override
+  String inventoryFoundAt(String place) {
+    return 'Encontrado en $place';
+  }
+
+  @override
+  String get inventoryFoundElsewhere => 'Encontrado en otro sector';
+
+  @override
+  String get inventoryFoundSectionTitle => '¿Dónde se encontró?';
+
+  @override
+  String get inventoryMarkFound => 'Marcar encontrado';
+
+  @override
+  String get inventoryAddActive => 'Agregar activo';
+
+  @override
+  String get inventoryAddActiveTitle => 'Agregar activo encontrado';
 }

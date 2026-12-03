@@ -20,6 +20,12 @@ const _items = [
     permission: Permission.ativosLer,
   ),
   (
+    index: inventoriesPageIndex,
+    title: _drawerInventories,
+    icon: Icons.fact_check,
+    permission: Permission.inventarioExecutar,
+  ),
+  (
     index: 3,
     title: _drawerTypes,
     icon: Icons.type_specimen,
@@ -47,6 +53,7 @@ const _items = [
 
 String _drawerDashboard(AppLocalizations l) => l.drawerDashboard;
 String _drawerActives(AppLocalizations l) => l.drawerActives;
+String _drawerInventories(AppLocalizations l) => l.drawerInventories;
 String _drawerTypes(AppLocalizations l) => l.drawerTypes;
 String _drawerSuppliers(AppLocalizations l) => l.drawerSuppliers;
 String _drawerLocations(AppLocalizations l) => l.drawerLocations;
@@ -54,6 +61,10 @@ String _drawerUsers(AppLocalizations l) => l.drawerUsers;
 
 /// Índice da página de Configurações no PageView da Home (sem permissão: todos veem).
 const settingsPageIndex = 7;
+
+/// Índice da página de Inventários no PageView da Home (depois de Configurações,
+/// que não muda de lugar).
+const inventoriesPageIndex = 8;
 
 class IDrawerComponent extends StatefulWidget {
   final HomeController controller;
@@ -74,32 +85,44 @@ class _IDrawerComponentState extends State<IDrawerComponent> {
           backgroundColor: ITheme.colors.primary,
           child: Column(
             children: [
-              Container(
-                height: 100,
-                color: ITheme.colors.primary,
-                child: Center(
-                  child: Text(
-                    l.appHeader,
-                    style: const TextStyle(color: Colors.white, fontSize: 20),
-                  ),
+              // Itens rolam quando a tela é baixa (ex.: celular deitado); Configurações
+              // e Sair ficam sempre no rodapé.
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    Container(
+                      height: 100,
+                      color: ITheme.colors.primary,
+                      child: Center(
+                        child: Text(
+                          l.appHeader,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Cada item só aparece para quem tem a permissão de leitura da tela
+                    // (mesma matriz da API). Os índices seguem as páginas do PageView.
+                    for (final item in _items)
+                      if (widget.controller.can(item.permission))
+                        IDrawerItem(
+                          selected:
+                              widget.controller.selectedIndex == item.index,
+                          onTap: () {
+                            if (ScreenHelper.isMobile(context)) {
+                              context.pop();
+                            }
+                            widget.controller.setSelectedIndex(item.index);
+                          },
+                          title: item.title(l),
+                          icon: item.icon,
+                        ),
+                  ],
                 ),
               ),
-              // Cada item só aparece para quem tem a permissão de leitura da tela
-              // (mesma matriz da API). Os índices seguem as páginas do PageView.
-              for (final item in _items)
-                if (widget.controller.can(item.permission))
-                  IDrawerItem(
-                    selected: widget.controller.selectedIndex == item.index,
-                    onTap: () {
-                      if (ScreenHelper.isMobile(context)) {
-                        context.pop();
-                      }
-                      widget.controller.setSelectedIndex(item.index);
-                    },
-                    title: item.title(l),
-                    icon: item.icon,
-                  ),
-              Spacer(),
               IDrawerItem(
                 selected: widget.controller.selectedIndex == settingsPageIndex,
                 onTap: () {

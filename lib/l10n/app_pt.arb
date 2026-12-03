@@ -418,5 +418,182 @@
   "attachmentTooLarge": "O arquivo passa de 20 MB.",
   "attachmentPreparing": "Preparando arquivo…",
   "attachmentOpenExternal": "Abrir em outro app",
-  "attachmentRendering": "Carregando páginas…"
+  "attachmentRendering": "Carregando páginas…",
+  "attachmentPasteHint": "Cole uma imagem ou PDF com {shortcut}",
+  "@attachmentPasteHint": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "attachmentPasteEmpty": "Nada para colar: copie uma imagem ou um PDF.",
+  "attachmentPasteUnsupported": "Formato não suportado: use PDF, JPG, PNG ou WEBP.",
+  "drawerInventories": "Inventários",
+  "inventoriesTitle": "Inventários",
+  "inventoryOpen": "Abrir inventário",
+  "inventoryOpenMessage": "Abre o inventário geral. A lista esperada é tirada agora, com todos os ativos e o setor de cada um.",
+  "inventoryOpenSuccess": "Inventário aberto!",
+  "inventoryLocation": "Localidade",
+  "inventoryAllLocations": "Todas as localidades",
+  "inventoryAllStatus": "Todos os status",
+  "inventoriesEmpty": "Nenhum inventário encontrado",
+  "inventoryStatusOpen": "Aberto",
+  "inventoryStatusClosed": "Encerrado",
+  "inventoryStatusCanceled": "Cancelado",
+  "inventoryDivergenceNotFound": "Não encontrado",
+  "inventoryDivergenceOutOfPlace": "Fora do lugar",
+  "inventoryOpenedBy": "Aberto por {name} em {date}",
+  "@inventoryOpenedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryClosedBy": "Encerrado por {name} em {date}",
+  "@inventoryClosedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryCanceledBy": "Cancelado por {name} em {date}",
+  "@inventoryCanceledBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryProgress": "{found} de {expected} conferidos",
+  "@inventoryProgress": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryOutOfPlaceCount": "{count, plural, =0{Nenhum fora do lugar} =1{1 fora do lugar} other{{count} fora do lugar}}",
+  "@inventoryOutOfPlaceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryFilter": "Filtrar por código, patrimônio ou nome",
+  "inventoryRefresh": "Atualizar",
+  "inventorySearchActive": "Buscar ativo por código ou nome",
+  "inventorySearchEmpty": "Nenhum ativo encontrado",
+  "inventoryClose": "Encerrar",
+  "inventoryCloseTitle": "Encerrar inventário",
+  "inventoryCloseMessage": "{expected} itens: {found} encontrados no lugar e {outOfPlace} em outro setor.\n\n{notFound} serão registrados como não encontrados e {outOfPlace} como fora do lugar. Depois disso o inventário fica somente leitura.",
+  "@inventoryCloseMessage": {
+    "placeholders": {
+      "expected": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      },
+      "notFound": {
+        "type": "int"
+      },
+      "outOfPlace": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryCloseSuccess": "Inventário encerrado!",
+  "inventoryCancel": "Cancelar inventário",
+  "inventoryCancelMessage": "O inventário fica cancelado, sem divergências e somente leitura. Um novo inventário poderá ser aberto.",
+  "inventoryCancelSuccess": "Inventário cancelado!",
+  "inventoryBack": "Voltar",
+  "inventoryFoundBy": "Encontrado por {name} em {date}",
+  "@inventoryFoundBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryNotMarked": "Não marcado",
+  "inventoryKitOf": "Kit {code}",
+  "@inventoryKitOf": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryIsKit": "Kit",
+  "inventoryPatrimony": "Patrimônio {value}",
+  "@inventoryPatrimony": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryItemsEmpty": "Nenhum item",
+  "inventoryCanceledNote": "Inventário cancelado: somente leitura, sem divergências.",
+  "inventorySummaryExpected": "Esperados",
+  "inventorySummaryFound": "Encontrados",
+  "inventorySummaryNotFound": "Não encontrados",
+  "inventorySummaryOutOfPlace": "Fora do lugar",
+  "inventoriesFetchError": "Erro ao buscar os inventários.",
+  "inventoryFetchError": "Erro ao carregar o inventário.",
+  "inventoryOpenError": "Erro ao abrir o inventário.",
+  "inventoryMarkError": "Erro ao marcar o item.",
+  "inventoryCloseError": "Erro ao encerrar o inventário.",
+  "inventoryCancelError": "Erro ao cancelar o inventário.",
+  "inventoryAlreadyOpen": "Já existe um inventário aberto.",
+  "inventoryClosedError": "Este inventário já foi encerrado ou cancelado.",
+  "inventoryActiveUnavailable": "Ativo excluído ou baixado não entra no inventário.",
+  "inventoryTitleOf": "Inventário de {date}",
+  "@inventoryTitleOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryGeneral": "Inventário geral",
+  "inventorySection": "Setor",
+  "inventoryAllSections": "Todos os setores",
+  "inventorySituation": "Situação",
+  "inventoryAllSituations": "Todas as situações",
+  "inventorySituationPending": "Pendente",
+  "inventorySituationFound": "Encontrado",
+  "inventorySummaryPending": "Pendentes",
+  "inventoryFoundAt": "Encontrado em {place}",
+  "@inventoryFoundAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryFoundElsewhere": "Encontrado em outro setor",
+  "inventoryFoundSectionTitle": "Onde foi encontrado?",
+  "inventoryMarkFound": "Marcar encontrado",
+  "inventoryAddActive": "Adicionar ativo",
+  "inventoryAddActiveTitle": "Adicionar ativo encontrado"
 }

@@ -11,7 +11,9 @@ enum Permission {
   ativosExcluir('ativos:excluir'),
   cadastrosLer('cadastros:ler'),
   cadastrosGerir('cadastros:gerir'),
-  usuariosGerir('usuarios:gerir');
+  usuariosGerir('usuarios:gerir'),
+  inventarioExecutar('inventario:executar'),
+  inventarioEncerrar('inventario:encerrar');
 
   final String value;
   const Permission(this.value);
@@ -25,12 +27,17 @@ enum Permission {
     ..._base,
     Permission.ativosEscrever,
     Permission.ativosMovimentar,
+    Permission.inventarioExecutar,
   };
 
   static Set<Permission> forProfile(String? perfil) {
     return switch (UserProfile.fromValue(perfil)) {
       UserProfile.administrador => Permission.values.toSet(),
-      UserProfile.gestor => {..._operacao, Permission.ativosBaixar},
+      UserProfile.gestor => {
+        ..._operacao,
+        Permission.ativosBaixar,
+        Permission.inventarioEncerrar,
+      },
       UserProfile.operacional => _operacao,
       UserProfile.consulta => _base,
       null => const {},

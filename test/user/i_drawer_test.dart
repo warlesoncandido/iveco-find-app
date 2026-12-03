@@ -46,7 +46,10 @@ void main() {
               Expanded(
                 child: PageView(
                   controller: controller.pageController,
-                  children: List.generate(8, (i) => Text('page $i')),
+                  children: List.generate(
+                    inventoriesPageIndex + 1,
+                    (i) => Text('page $i'),
+                  ),
                 ),
               ),
             ],
@@ -137,6 +140,47 @@ void main() {
     expect(controller.selectedIndex, settingsPageIndex);
     expect(find.text('page $settingsPageIndex'), findsOneWidget);
   });
+
+  for (final perfil in ['ADMINISTRADOR', 'GESTOR', 'OPERACIONAL']) {
+    testWidgets('$perfil vê o item Inventários', (tester) async {
+      await pumpDrawer(tester, perfil);
+      expect(find.text('Inventários'), findsOneWidget);
+    });
+  }
+
+  testWidgets('CONSULTA não vê o item Inventários', (tester) async {
+    await pumpDrawer(tester, 'CONSULTA');
+    expect(find.text('Inventários'), findsNothing);
+  });
+
+  testWidgets('tocar em Inventários abre a página de Inventários', (
+    tester,
+  ) async {
+    await pumpDrawer(tester, 'OPERACIONAL');
+    await tester.tap(find.text('Inventários'));
+    await tester.pumpAndSettle();
+    expect(controller.selectedIndex, inventoriesPageIndex);
+    expect(find.text('page $inventoriesPageIndex'), findsOneWidget);
+  });
+
+  testWidgets('em espanhol: Inventarios', (tester) async {
+    await pumpDrawer(tester, 'GESTOR', locale: const Locale('es'));
+    expect(find.text('Inventarios'), findsOneWidget);
+  });
+
+  test(
+    'a página de Inventários fica depois de Configurações, que não muda',
+    () {
+      final pages = HomePage.pages(
+        controller = HomeController(
+          authRepository: FakeAuthRepository(),
+          storage: FakeLocalStorage(),
+        ),
+      );
+      expect(settingsPageIndex, 7);
+      expect(pages, hasLength(inventoriesPageIndex + 1));
+    },
+  );
 
   test('settingsPageIndex aponta para a SettingsPage no PageView da Home', () {
     final pages = HomePage.pages(

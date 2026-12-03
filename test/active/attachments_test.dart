@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image/image.dart' as img;
 import 'package:iveco_find/src/core/l10n/locale_controller.dart';
 import 'package:iveco_find/src/core/services/dio_client.dart';
 import 'package:iveco_find/src/core/l10n/localized_app.dart';
@@ -22,6 +24,7 @@ import 'package:iveco_find/src/shared/repositories/attachment_repository.dart';
 import 'package:iveco_find/src/shared/services/attachment_cache/attachment_cache.dart';
 import 'package:iveco_find/src/shared/services/attachment_compressor.dart';
 import 'package:iveco_find/src/shared/services/attachment_opener/attachment_opener.dart';
+import 'package:iveco_find/src/shared/services/clipboard_attachment/clipboard_attachment.dart';
 import 'package:iveco_find/src/shared/utils/behaviour_page.dart';
 import 'package:iveco_find/src/shared/utils/failure.dart';
 
@@ -188,6 +191,50 @@ class _FakeCompressor implements AttachmentCompressor {
     calls.add(fileName);
     if (gate != null) await gate!.future;
     return result ?? bytes;
+  }
+}
+
+/// Leitor fake da área de transferência: [result] no atalho (desktop) ou via
+/// [paste] (evento `paste` da web).
+class _FakeClipboardReader implements ClipboardAttachmentReader {
+  _FakeClipboardReader({this.viaPasteEvent = false});
+
+  @override
+  final bool viaPasteEvent;
+
+  ClipboardPasteResult result = const ClipboardPasteResult.empty();
+  int reads = 0;
+  void Function(Future<ClipboardPasteResult> Function() read)? _onPaste;
+
+  bool get listening => _onPaste != null;
+
+  @override
+  Future<ClipboardPasteResult> read() async {
+    reads++;
+    return result;
+  }
+
+  @override
+  void Function() listen(
+    void Function(Future<ClipboardPasteResult> Function() read) onPaste,
+  ) {
+    _onPaste = onPaste;
+    return () => _onPaste = null;
+  }
+
+  /// Simula o evento `paste` do documento.
+  void paste() => _onPaste?.call(read);
+}
+
+/// Leitura que só termina quando [pending] completar.
+class _GatedClipboardReader extends _FakeClipboardReader {
+  _GatedClipboardReader(this.pending);
+  final Future<ClipboardPasteResult> pending;
+
+  @override
+  Future<ClipboardPasteResult> read() {
+    reads++;
+    return pending;
   }
 }
 
@@ -702,6 +749,161 @@ void main() {
     });
   });
 
+  group('clipboard_attachment', () {
+    test('imagem colada: nomeia pela assinatura dos bytes', () {
+      final now = DateTime(2026, 12, 3, 14, 30, 1);
+      final png = clipboardImageResult(_png, now);
+      expect(png.status, ClipboardPasteStatus.file);
+      expect(png.file!.name, 'imagem_20261203_143001.png');
+      expect(png.file!.bytes, _png);
+      expect(png.file!.compressed, isFalse); // passa pelo compactador
+
+      final jpg = clipboardImageResult(
+        Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0]),
+        now,
+      );
+      expect(jpg.file!.name, 'imagem_20261203_143001.jpg');
+
+      final webp = clipboardImageResult(
+        Uint8List.fromList([
+          ...ascii.encode('RIFF'),
+          0,
+          0,
+          0,
+          0,
+          ...ascii.encode('WEBP'),
+        ]),
+        now,
+      );
+      expect(webp.file!.name, 'imagem_20261203_143001.webp');
+    });
+
+    test('BMP (Windows) vira PNG', () {
+      final bmp = img.encodeBmp(img.Image(width: 2, height: 2));
+      final r = clipboardImageResult(bmp, DateTime(2026, 12, 3));
+      expect(r.status, ClipboardPasteStatus.file);
+      expect(r.file!.name, 'imagem_20261203_000000.png');
+      expect(r.file!.bytes.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+    });
+
+    test('vazio e formato desconhecido', () {
+      expect(
+        clipboardImageResult(Uint8List(0)).status,
+        ClipboardPasteStatus.empty,
+      );
+      expect(
+        clipboardImageResult(Uint8List.fromList([1, 2, 3, 4])).status,
+        ClipboardPasteStatus.unsupported,
+      );
+    });
+
+    test('nome do arquivo colado no navegador', () {
+      final now = DateTime(2026, 12, 3, 8, 0, 9);
+      expect(
+        pastedFileName('image.png', 'image/png', now),
+        'imagem_20261203_080009.png',
+      );
+      expect(
+        pastedFileName('', 'image/jpeg', now),
+        'imagem_20261203_080009.jpg',
+      );
+      expect(pastedFileName('Laudo', 'application/pdf', now), 'Laudo.pdf');
+      expect(pastedFileName('x.gif', 'image/gif', now), isNull);
+      expect(pastedFileName('doc.docx', '', now), isNull);
+      expect(pastedFileName('NF 1.pdf', 'application/pdf', now), 'NF 1.pdf');
+    });
+
+    test('só aceita as extensões permitidas', () {
+      expect(clipboardAccepts('a.PDF'), isTrue);
+      expect(clipboardAccepts('foto.jpeg'), isTrue);
+      expect(clipboardAccepts('doc.docx'), isFalse);
+      expect(clipboardAccepts('sem-extensao'), isFalse);
+    });
+  });
+
+  group('leitura no desktop (pasteboard)', () {
+    const channel = MethodChannel('pasteboard');
+    late Directory dir;
+    late List<String> files;
+    Uint8List? image;
+    bool fail = false;
+
+    String file(String name, List<int> bytes) =>
+        (File('${dir.path}/$name')..writeAsBytesSync(bytes)).path;
+
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      dir = Directory.systemTemp.createTempSync('colar_');
+      files = [];
+      image = null;
+      fail = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (fail) throw PlatformException(code: 'x');
+            return switch (call.method) {
+              'files' => files,
+              'image' => image,
+              _ => null,
+            };
+          });
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      dir.deleteSync(recursive: true);
+    });
+
+    Future<ClipboardPasteResult> read() =>
+        const PlatformClipboardAttachmentReader().read();
+
+    test('arquivo aceito mantém o nome original', () async {
+      files = [
+        file('Laudo técnico.pdf', [0x25, 0x50, 0x44, 0x46]),
+      ];
+      final r = await read();
+      expect(r.status, ClipboardPasteStatus.file);
+      expect(r.file!.name, 'Laudo técnico.pdf');
+      expect(r.file!.bytes, [0x25, 0x50, 0x44, 0x46]);
+    });
+
+    test('só .docx: não aceito; com imagem junto, vai a imagem', () async {
+      files = [
+        file('doc.docx', [1, 2, 3]),
+      ];
+      expect((await read()).status, ClipboardPasteStatus.unsupported);
+
+      image = _png;
+      final r = await read();
+      expect(r.status, ClipboardPasteStatus.file);
+      expect(r.file!.name, matches(RegExp(r'^imagem_\d{8}_\d{6}\.png$')));
+    });
+
+    test('só URL/caminho inexistente: cai para a imagem', () async {
+      files = ['/imagens/foto.png', '${dir.path}/nao-existe.pdf'];
+      image = _png;
+      final r = await read();
+      expect(r.status, ClipboardPasteStatus.file);
+      expect(r.file!.name, endsWith('.png'));
+      expect(r.file!.bytes, _png);
+    });
+
+    test('canal lança: vazio', () async {
+      fail = true;
+      expect((await read()).status, ClipboardPasteStatus.empty);
+    });
+
+    test('primeiro aceito vazio: usa o seguinte', () async {
+      files = [
+        file('vazio.pdf', []),
+        file('bom.jpg', [0xFF, 0xD8, 0xFF]),
+      ];
+      final r = await read();
+      expect(r.status, ClipboardPasteStatus.file);
+      expect(r.file!.name, 'bom.jpg');
+    });
+  });
+
   group('ActiveAttachmentsTab', () {
     late ActiveAttachmentsController controller;
     late List<(String, int)> viewed;
@@ -773,6 +975,233 @@ void main() {
       controller.attachments = [];
       await tester.pumpWidget(app(true));
       expect(find.text('Nenhum arquivo anexado.'), findsOneWidget);
+    });
+
+    group('colar (Ctrl+V / ⌘V)', () {
+      late _FakeClipboardReader reader;
+
+      setUp(() => reader = _FakeClipboardReader());
+
+      Widget pasteApp({bool canEdit = true}) => localizedApp(
+        home: Scaffold(
+          body: ActiveAttachmentsTab(
+            controller: controller,
+            canEdit: canEdit,
+            openViewer: (context, a, bytes) {},
+            clipboardReader: reader,
+          ),
+        ),
+      );
+
+      Future<void> pressPaste(
+        WidgetTester tester, {
+        LogicalKeyboardKey modifier = LogicalKeyboardKey.metaLeft,
+        bool settle = true,
+      }) async {
+        await tester.sendKeyDownEvent(modifier);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+        await tester.sendKeyUpEvent(modifier);
+        // Barra indeterminada (ocupado) nunca assenta.
+        settle ? await tester.pumpAndSettle() : await tester.pump();
+      }
+
+      Future<void> chooseAndSend(WidgetTester tester) async {
+        await tester.tap(find.text('Foto'));
+        await tester.pump();
+        await tester.tap(find.text('Enviar'));
+        await tester.pumpAndSettle();
+      }
+
+      List<(String, String, AttachmentCategory, int)> uploads() =>
+          (controller.repository as _FakeRepository).uploads;
+
+      testWidgets(
+        'macOS: ⌘V com captura abre a categoria e envia a imagem',
+        (tester) async {
+          reader.result = clipboardImageResult(
+            _png,
+            DateTime(2026, 12, 3, 9, 5, 7),
+          );
+          await tester.pumpWidget(pasteApp());
+          expect(find.text('Cole uma imagem ou PDF com ⌘V'), findsOneWidget);
+          await pressPaste(tester);
+          expect(find.text('Categoria do arquivo'), findsOneWidget);
+          expect(find.text('imagem_20261203_090507.png'), findsOneWidget);
+          await chooseAndSend(tester);
+          expect(uploads().single, (
+            'x1',
+            'imagem_20261203_090507.png',
+            AttachmentCategory.foto,
+            _png.length,
+          ));
+          expect(find.text('Arquivo enviado!'), findsOneWidget);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+
+      testWidgets(
+        'Windows: Ctrl+V com PDF copiado mantém o nome original',
+        (tester) async {
+          reader.result = ClipboardPasteResult.file(
+            PickedAttachmentFile(
+              bytes: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+              name: 'Laudo técnico.pdf',
+            ),
+          );
+          await tester.pumpWidget(pasteApp());
+          expect(
+            find.text('Cole uma imagem ou PDF com Ctrl+V'),
+            findsOneWidget,
+          );
+          // ⌘ não vale fora do macOS.
+          await pressPaste(tester);
+          expect(reader.reads, 0);
+          await pressPaste(tester, modifier: LogicalKeyboardKey.controlLeft);
+          expect(find.text('Laudo técnico.pdf'), findsOneWidget);
+          await chooseAndSend(tester);
+          expect(uploads().single.$2, 'Laudo técnico.pdf');
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.windows),
+      );
+
+      testWidgets(
+        'segundo ⌘V durante a leitura é ignorado',
+        (tester) async {
+          final gate = Completer<ClipboardPasteResult>();
+          reader = _GatedClipboardReader(gate.future);
+          await tester.pumpWidget(pasteApp());
+          await pressPaste(tester, settle: false);
+          await pressPaste(tester, settle: false);
+          gate.complete(clipboardImageResult(_png));
+          await tester.pumpAndSettle();
+          expect(reader.reads, 1);
+          expect(find.text('Categoria do arquivo'), findsOneWidget);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+
+      testWidgets(
+        'formato não aceito: avisa e não envia',
+        (tester) async {
+          reader.result = const ClipboardPasteResult.unsupported();
+          await tester.pumpWidget(pasteApp());
+          await pressPaste(tester);
+          expect(
+            find.text('Formato não suportado: use PDF, JPG, PNG ou WEBP.'),
+            findsOneWidget,
+          );
+          expect(find.text('Categoria do arquivo'), findsNothing);
+          expect(uploads(), isEmpty);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+
+      testWidgets(
+        'vazia, só texto ou falha ao ler: avisa e não envia',
+        (tester) async {
+          await tester.pumpWidget(pasteApp());
+          await pressPaste(tester);
+          expect(
+            find.text('Nada para colar: copie uma imagem ou um PDF.'),
+            findsOneWidget,
+          );
+          expect(uploads(), isEmpty);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+
+      testWidgets(
+        'sem canEdit: sem dica e o atalho é ignorado',
+        (tester) async {
+          await tester.pumpWidget(pasteApp(canEdit: false));
+          expect(find.byKey(const Key('attachment-paste-hint')), findsNothing);
+          await pressPaste(tester);
+          expect(reader.reads, 0);
+          expect(find.byType(SnackBar), findsNothing);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+
+      testWidgets(
+        'ocupado (preparando/enviando): o atalho é ignorado',
+        (tester) async {
+          controller.preparing = true;
+          await tester.pumpWidget(pasteApp());
+          await pressPaste(tester, settle: false);
+          expect(reader.reads, 0);
+          expect(find.text('Categoria do arquivo'), findsNothing);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+
+      testWidgets(
+        'com o diálogo de renomear aberto, colar no campo não envia',
+        (tester) async {
+          reader.result = clipboardImageResult(_png);
+          await tester.pumpWidget(pasteApp());
+          await tester.tap(find.byKey(const Key('attachment-menu-a1')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Renomear'));
+          await tester.pumpAndSettle();
+          expect(find.byType(TextField), findsOneWidget);
+          await pressPaste(tester);
+          expect(reader.reads, 0);
+          expect(find.text('Categoria do arquivo'), findsNothing);
+          expect(uploads(), isEmpty);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+
+      testWidgets(
+        'campo de texto com foco na própria rota: o colar é dele',
+        (tester) async {
+          reader.result = clipboardImageResult(_png);
+          await tester.pumpWidget(
+            localizedApp(
+              home: Scaffold(
+                body: Column(
+                  children: [
+                    const TextField(key: Key('outro-campo')),
+                    Expanded(
+                      child: ActiveAttachmentsTab(
+                        controller: controller,
+                        canEdit: true,
+                        clipboardReader: reader,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+          await tester.tap(find.byKey(const Key('outro-campo')));
+          await tester.pump();
+          await pressPaste(tester);
+          expect(reader.reads, 0);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+
+      testWidgets('web: o evento paste segue o mesmo fluxo', (tester) async {
+        reader = _FakeClipboardReader(viaPasteEvent: true)
+          ..result = clipboardImageResult(_png, DateTime(2026, 1, 2, 3, 4, 5));
+        await tester.pumpWidget(pasteApp());
+        expect(reader.listening, isTrue);
+        reader.paste();
+        await tester.pumpAndSettle();
+        expect(find.text('imagem_20260102_030405.png'), findsOneWidget);
+        await chooseAndSend(tester);
+        expect(uploads().single.$2, 'imagem_20260102_030405.png');
+
+        await tester.pumpWidget(const SizedBox());
+        expect(reader.listening, isFalse); // dispose cancela a escuta
+      });
+
+      testWidgets('web sem canEdit: nem escuta o evento', (tester) async {
+        reader = _FakeClipboardReader(viaPasteEvent: true);
+        await tester.pumpWidget(pasteApp(canEdit: false));
+        expect(reader.listening, isFalse);
+      });
     });
 
     group('rota attachment-viewer', () {
