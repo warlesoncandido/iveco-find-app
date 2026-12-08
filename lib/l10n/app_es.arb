@@ -348,5 +348,12 @@
   "inventoryFoundSectionTitle": "¿Dónde se encontró?",
   "inventoryMarkFound": "Marcar encontrado",
   "inventoryAddActive": "Agregar activo",
-  "inventoryAddActiveTitle": "Agregar activo encontrado"
+  "inventoryAddActiveTitle": "Agregar activo encontrado",
+  "qrScannerTooltip": "Leer código QR",
+  "qrScannerTitle": "Leer código QR de la etiqueta",
+  "qrScannerHint": "Apunte la cámara al código QR de la etiqueta",
+  "qrScannerPermissionDenied": "Sin acceso a la cámara",
+  "qrScannerPermissionDeniedHint": "Permita el uso de la cámara en la configuración del dispositivo para leer el código QR.",
+  "qrScannerUnavailable": "Cámara no disponible en este dispositivo.",
+  "qrScannerTorch": "Linterna"
 }

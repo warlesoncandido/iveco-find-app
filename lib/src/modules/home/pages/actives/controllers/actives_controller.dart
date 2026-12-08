@@ -45,6 +45,14 @@ class ActivesController extends ChangeNotifier {
     });
   }
 
+  /// Busca na hora, sem debounce (texto lido do QR que não é etiqueta de Ativo).
+  void searchNow(String value) {
+    _debounce?.cancel();
+    query = value;
+    currentPage = 1;
+    loadActives();
+  }
+
   void changeStatus(ActiveStatus? value) {
     status = value;
     currentPage = 1;

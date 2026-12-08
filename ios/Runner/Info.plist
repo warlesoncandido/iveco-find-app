@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>A câmera é usada para fotografar Anexos do Ativo.</string>
+	<string>A câmera é usada para fotografar Anexos do Ativo e ler o QR Code da etiqueta.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>A galeria é usada para escolher Anexos do Ativo.</string>
 	<key>CFBundleDevelopmentRegion</key>

@@ -13,6 +13,8 @@ import 'package:iveco_find/src/shared/components/i_text_field.dart';
 import 'package:iveco_find/src/shared/enums/active_status.dart';
 import 'package:iveco_find/src/shared/pages/error_page.dart';
 import 'package:iveco_find/src/shared/utils/behaviour_page.dart';
+import 'package:iveco_find/src/shared/utils/helpers/platform_helper.dart';
+import 'package:iveco_find/src/shared/utils/helpers/public_url_helper.dart';
 
 class ActivesPage extends StatefulWidget {
   const ActivesPage({super.key});
@@ -24,6 +26,10 @@ class ActivesPage extends StatefulWidget {
 class _ActivesPageState extends State<ActivesPage> {
   final controller = GetIt.instance.get<ActivesController>();
 
+  /// Recebe o texto lido do QR quando não é etiqueta de Ativo. Começa com a
+  /// busca atual porque o controller (singleton) guarda a `query` entre visitas.
+  late final _searchController = TextEditingController(text: controller.query);
+
   /// Botões de cadastrar/editar só para quem tem `ativos:escrever` (senão a API dá 403).
   bool get _canManage =>
       GetIt.instance.get<HomeController>().can(Permission.ativosEscrever);
@@ -32,6 +38,26 @@ class _ActivesPageState extends State<ActivesPage> {
   void initState() {
     controller.loadActives();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// Abre o leitor: etiqueta de Ativo vai direto aos detalhes; qualquer outro
+  /// texto vai para o campo de pesquisa, com busca imediata.
+  Future<void> _scanQr() async {
+    final lido = await context.pushNamed<String>('qr-scanner');
+    if (!mounted || lido == null || lido.isEmpty) return;
+    final id = PublicUrl.idDoAtivo(lido);
+    if (id != null) {
+      _openDetails(id);
+      return;
+    }
+    _searchController.text = lido;
+    controller.searchNow(lido);
   }
 
   Future<void> _openDetails(String id) async {
@@ -79,11 +105,19 @@ class _ActivesPageState extends State<ActivesPage> {
                     SizedBox(
                       width: 400,
                       child: ITextField(
+                        controller: _searchController,
                         label: l.activesSearch,
                         suffixIcon: Icon(Icons.search),
                         onChanged: controller.search,
                       ),
                     ),
+                    if (PlatformHelper.hasQrScanner)
+                      IconButton.outlined(
+                        key: const Key('actives-qr-scanner'),
+                        tooltip: l.qrScannerTooltip,
+                        icon: const Icon(Icons.qr_code_scanner),
+                        onPressed: _scanQr,
+                      ),
                     SizedBox(
                       width: 220,
                       child: ISelect<ActiveStatus?>(

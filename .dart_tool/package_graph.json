@@ -18,6 +18,7 @@
         "image",
         "image_picker",
         "intl",
+        "mobile_scanner",
         "open_filex",
         "pasteboard",
         "path_provider",
@@ -55,6 +56,18 @@
         "stream_channel",
         "test_api",
         "vector_math"
+      ]
+    },
+    {
+      "name": "mobile_scanner",
+      "version": "7.5.0",
+      "dependencies": [
+        "collection",
+        "flutter",
+        "flutter_web_plugins",
+        "meta",
+        "plugin_platform_interface",
+        "web"
       ]
     },
     {
@@ -345,11 +358,10 @@
       ]
     },
     {
-      "name": "uuid",
-      "version": "4.6.0",
+      "name": "plugin_platform_interface",
+      "version": "2.1.8",
       "dependencies": [
-        "crypto",
-        "fixnum"
+        "meta"
       ]
     },
     {
@@ -357,6 +369,14 @@
       "version": "0.0.0",
       "dependencies": [
         "flutter"
+      ]
+    },
+    {
+      "name": "uuid",
+      "version": "4.6.0",
+      "dependencies": [
+        "crypto",
+        "fixnum"
       ]
     },
     {
@@ -502,13 +522,6 @@
       "version": "5.15.0",
       "dependencies": [
         "ffi"
-      ]
-    },
-    {
-      "name": "plugin_platform_interface",
-      "version": "2.1.8",
-      "dependencies": [
-        "meta"
       ]
     },
     {

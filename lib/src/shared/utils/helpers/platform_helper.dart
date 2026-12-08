@@ -17,4 +17,11 @@ class PlatformHelper {
 
   /// Retorna `true` quando o app roda no navegador.
   static bool get isWeb => kIsWeb;
+
+  /// Retorna `true` quando há leitor de QR (`mobile_scanner`): Android, iOS, macOS
+  /// e web (qualquer SO). Windows e Linux nativos não têm câmera no plugin.
+  static bool get hasQrScanner =>
+      kIsWeb ||
+      (defaultTargetPlatform != TargetPlatform.windows &&
+          defaultTargetPlatform != TargetPlatform.linux);
 }
