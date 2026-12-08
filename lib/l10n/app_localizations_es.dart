@@ -1177,4 +1177,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inventoryAddActiveTitle => 'Agregar activo encontrado';
+
+  @override
+  String get qrScannerTooltip => 'Leer código QR';
+
+  @override
+  String get qrScannerTitle => 'Leer código QR de la etiqueta';
+
+  @override
+  String get qrScannerHint => 'Apunte la cámara al código QR de la etiqueta';
+
+  @override
+  String get qrScannerPermissionDenied => 'Sin acceso a la cámara';
+
+  @override
+  String get qrScannerPermissionDeniedHint =>
+      'Permita el uso de la cámara en la configuración del dispositivo para leer el código QR.';
+
+  @override
+  String get qrScannerUnavailable =>
+      'Cámara no disponible en este dispositivo.';
+
+  @override
+  String get qrScannerTorch => 'Linterna';
 }

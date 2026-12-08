@@ -6,6 +6,7 @@ import 'package:iveco_find/src/modules/home/pages/actives/pages/actives_page.dar
 import 'package:iveco_find/src/modules/home/pages/actives/pages/add_or_edit_active_page.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/pages/attachment_viewer_page.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/pages/move_active_page.dart';
+import 'package:iveco_find/src/modules/home/pages/actives/pages/qr_scanner_page.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/pages/write_off_active_page.dart';
 import 'package:iveco_find/src/shared/models/active_model.dart';
 import 'package:iveco_find/src/shared/models/attachment_model.dart';
@@ -26,6 +27,12 @@ final activiesModule = GoRoute(
       name: 'active-details',
       path: '/active-details',
       builder: (context, state) => ActiveDetailsPage(id: state.extra as String),
+    ),
+    GoRoute(
+      // Leitor de QR da etiqueta: devolve no `pop` o texto lido (ou null ao cancelar).
+      name: 'qr-scanner',
+      path: '/qr-scanner',
+      builder: (context, state) => const QrScannerPage(),
     ),
     GoRoute(
       name: 'move-active',

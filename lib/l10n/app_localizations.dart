@@ -2196,6 +2196,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Adicionar ativo encontrado'**
   String get inventoryAddActiveTitle;
+
+  /// No description provided for @qrScannerTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler QR Code'**
+  String get qrScannerTooltip;
+
+  /// No description provided for @qrScannerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler QR Code da etiqueta'**
+  String get qrScannerTitle;
+
+  /// No description provided for @qrScannerHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aponte a câmera para o QR Code da etiqueta'**
+  String get qrScannerHint;
+
+  /// No description provided for @qrScannerPermissionDenied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acesso à câmera'**
+  String get qrScannerPermissionDenied;
+
+  /// No description provided for @qrScannerPermissionDeniedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Permita o uso da câmera nas configurações do aparelho para ler o QR Code.'**
+  String get qrScannerPermissionDeniedHint;
+
+  /// No description provided for @qrScannerUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Câmera indisponível neste dispositivo.'**
+  String get qrScannerUnavailable;
+
+  /// No description provided for @qrScannerTorch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lanterna'**
+  String get qrScannerTorch;
 }
 
 class _AppLocalizationsDelegate
