@@ -37,6 +37,18 @@ void main() {
       },
     );
 
+    test('clear apaga tudo; o cache segue funcionando depois', () async {
+      await cache.put('a1', _bytes(10));
+      await cache.put('a2', _bytes(10));
+      await cache.clear();
+      expect(await cache.get('a1', 10), isNull);
+      expect(await cache.get('a2', 10), isNull);
+      expect(await file('a1').exists(), isFalse);
+
+      await cache.put('a3', _bytes(10));
+      expect(await cache.get('a3', 10), _bytes(10));
+    });
+
     test('persiste entre instâncias (reinício do app)', () async {
       await cache.put('a1', _bytes(10));
       final reopened = DiskAttachmentCache(baseDirectory: () async => tmp);
@@ -119,6 +131,17 @@ void main() {
     late MemoryAttachmentCache cache;
 
     setUp(() => cache = MemoryAttachmentCache(maxBytes: 100));
+
+    test('clear apaga tudo e libera o limite', () async {
+      await cache.put('a1', _bytes(60));
+      await cache.clear();
+      expect(await cache.get('a1', 60), isNull);
+      // Com o total zerado, cabem 100 bytes de novo sem descartar nada.
+      await cache.put('a2', _bytes(50));
+      await cache.put('a3', _bytes(50));
+      expect(await cache.get('a2', 50), isNotNull);
+      expect(await cache.get('a3', 50), isNotNull);
+    });
 
     test('hit e miss', () async {
       await cache.put('a1', _bytes(10, 3));

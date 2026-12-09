@@ -167,6 +167,9 @@ class _FakeCache implements AttachmentCache {
     removed.add(id);
     entries.remove(id);
   }
+
+  @override
+  Future<void> clear() async => entries.clear();
 }
 
 class _CacheWriteError implements Exception {

@@ -30,7 +30,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           context,
           message: AppLocalizations.of(context)!.changePasswordSuccess,
         );
-        context.pushReplacementNamed('/home');
+        // Depois da troca, a escolha do país (sempre, antes da Home).
+        context.pushReplacementNamed('pais');
       },
       onError: (message) {
         if (!mounted) return;

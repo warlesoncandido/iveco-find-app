@@ -1,7 +1,13 @@
 import 'package:flutter/services.dart';
+import 'package:iveco_find/src/shared/utils/helpers/money_helper.dart';
 
+/// Digitação de valor em centavos (`1.234,50`), com o símbolo da moeda na frente.
 class MoneyInputFormatter extends TextInputFormatter {
-  MoneyInputFormatter({this.symbol = 'R\$ '});
+  MoneyInputFormatter({this.symbol = ''});
+
+  /// Com o símbolo da moeda pelo código (`USD` → `US\$ 1.234,50`).
+  MoneyInputFormatter.currency(String moeda)
+    : symbol = '${MoneyHelper.symbol(moeda)} ';
 
   final String symbol;
 

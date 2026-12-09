@@ -15,7 +15,7 @@ class SupplierController extends ChangeNotifier {
 
   PaginationModel? pagination;
 
-  /// Termo da busca (razão social ou CNPJ), enviado como `q`.
+  /// Termo da busca (razão social ou documento fiscal), enviado como `q`.
   String query = '';
 
   Timer? _debounce;

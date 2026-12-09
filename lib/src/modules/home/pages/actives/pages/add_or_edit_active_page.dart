@@ -271,11 +271,42 @@ class _AddOrEditActivePageState extends State<AddOrEditActivePage> {
                   ),
                 ),
                 field(
-                  ITextField(
-                    label: l.fieldValue,
-                    controller: controller.valueController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [MoneyInputFormatter()],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: md,
+                    children: [
+                      Expanded(
+                        child: ITextField(
+                          key: const Key('active-value'),
+                          label: l.fieldValue,
+                          controller: controller.valueController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            controller.currency == null
+                                ? MoneyInputFormatter()
+                                : MoneyInputFormatter.currency(
+                                    controller.currency!,
+                                  ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        width: 120,
+                        child: ISelect<String>(
+                          key: const Key('active-currency'),
+                          label: l.fieldCurrency,
+                          items: controller.currencies,
+                          value: controller.currency,
+                          itemLabel: (e) => e,
+                          onChanged: controller.changeCurrency,
+                          validator: (value) =>
+                              value == null &&
+                                  controller.valueController.text.isNotEmpty
+                              ? l.commonRequiredField
+                              : null,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 field(

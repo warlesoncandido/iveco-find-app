@@ -514,10 +514,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get supplierName => 'Nombre del proveedor';
 
   @override
-  String get supplierCnpj => 'CNPJ del proveedor';
+  String supplierCnpj(String tipo) {
+    return '$tipo del proveedor';
+  }
 
   @override
-  String get supplierCnpjInvalid => 'CNPJ inválido.';
+  String supplierCnpjInvalid(String tipo) {
+    return '$tipo inválido.';
+  }
 
   @override
   String get supplierPhone => 'Teléfono del proveedor';
@@ -527,7 +531,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Indica un teléfono válido con código de área (10 u 11 dígitos).';
 
   @override
-  String get suppliersSearch => 'Buscar proveedor (razón social o CNPJ)';
+  String suppliersSearch(String tipo) {
+    return 'Buscar proveedor (razón social o $tipo)';
+  }
 
   @override
   String get suppliersEmpty => 'Ningún proveedor encontrado.';
@@ -1200,4 +1206,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get qrScannerTorch => 'Linterna';
+
+  @override
+  String get paisSelectTitle => '¿Dónde quieres entrar?';
+
+  @override
+  String get paisSelectDescription =>
+      'Elige el país de la operación. Puedes cambiarlo después en Configuración.';
+
+  @override
+  String get paisSelectConfirm => 'Entrar';
+
+  @override
+  String get paisFetchError => 'No fue posible cargar los países.';
+
+  @override
+  String get paisRetry => 'Intentar de nuevo';
+
+  @override
+  String get settingsPaisSection => 'País';
+
+  @override
+  String get settingsPaisDescription =>
+      'Cambia el país de la operación sin cerrar sesión. Los datos del país actual se descartan.';
+
+  @override
+  String get fieldDocumentoFiscal => 'Documento fiscal';
+
+  @override
+  String get fieldCurrency => 'Moneda';
+
+  @override
+  String get activeOtherPaisTitle => 'Activo de otro país';
+
+  @override
+  String activeOtherPaisMessage(String codigo, String pais) {
+    return 'Este activo es de $pais. ¿Cambiar a $pais?';
+  }
+
+  @override
+  String get activeOtherPaisSwitch => 'Cambiar';
+
+  @override
+  String get activeOtherPaisUnknown =>
+      'Este activo es de otro país, al que no tiene acceso.';
+
+  @override
+  String get activeNotFound => 'Activo no encontrado.';
 }

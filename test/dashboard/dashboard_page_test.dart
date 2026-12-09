@@ -81,10 +81,36 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('0'), findsNWidgets(2)); // Total e Em uso
       expect(find.text('0% do total'), findsOneWidget);
-      expect(_textMatching(r'^R\$\s0,00$'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+      expect(_textMatching(r'R\$'), findsNothing);
       expect(find.text(_emptyText), findsNWidgets(3));
     },
   );
+
+  testWidgets('valor patrimonial: um total por moeda, na ordem da API', (
+    tester,
+  ) async {
+    final repo = FakeDashboardRepository()
+      ..summary = summaryJson(
+        porMoeda: [
+          {'moeda': 'BRL', 'total': '1234.50'},
+          {'moeda': 'USD', 'total': '99.90'},
+        ],
+        semValor: 2,
+      );
+    await _pump(tester, repo, size: const Size(400, 1600));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final brl = _textMatching(r'^R\$\s1\.234,50$');
+    final usd = _textMatching(r'^US\$\s99,90$');
+    expect(brl, findsOneWidget);
+    expect(usd, findsOneWidget);
+    expect(tester.getTopLeft(brl).dy, lessThan(tester.getTopLeft(usd).dy));
+    expect(find.text('2 sem valor'), findsOneWidget);
+    // Um card só para o valor: o título aparece uma vez.
+    expect(find.text('Valor patrimonial'), findsOneWidget);
+  });
 
   testWidgets(
     'erro mostra ErrorPage e "Tentar novamente" refaz as 2 chamadas',

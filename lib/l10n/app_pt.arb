@@ -235,11 +235,32 @@
   "supplierFormEditTitle": "Editar Fornecedor",
   "supplierFormCreateTitle": "Cadastrar Fornecedor",
   "supplierName": "Nome do Fornecedor",
-  "supplierCnpj": "CNPJ do Fornecedor",
-  "supplierCnpjInvalid": "CNPJ inválido.",
+  "supplierCnpj": "{tipo} do Fornecedor",
+  "@supplierCnpj": {
+    "placeholders": {
+      "tipo": {
+        "type": "String"
+      }
+    }
+  },
+  "supplierCnpjInvalid": "{tipo} inválido.",
+  "@supplierCnpjInvalid": {
+    "placeholders": {
+      "tipo": {
+        "type": "String"
+      }
+    }
+  },
   "supplierPhone": "Telefone do Fornecedor",
   "supplierPhoneInvalid": "Informe um telefone válido com DDD (10 ou 11 dígitos).",
-  "suppliersSearch": "Pesquisar fornecedor (razão social ou CNPJ)",
+  "suppliersSearch": "Pesquisar fornecedor (razão social ou {tipo})",
+  "@suppliersSearch": {
+    "placeholders": {
+      "tipo": {
+        "type": "String"
+      }
+    }
+  },
   "suppliersEmpty": "Nenhum fornecedor encontrado.",
   "locationFormEditTitle": "Editar Localidade",
   "locationFormCreateTitle": "Cadastrar Localidade",
@@ -602,5 +623,29 @@
   "qrScannerPermissionDenied": "Sem acesso à câmera",
   "qrScannerPermissionDeniedHint": "Permita o uso da câmera nas configurações do aparelho para ler o QR Code.",
   "qrScannerUnavailable": "Câmera indisponível neste dispositivo.",
-  "qrScannerTorch": "Lanterna"
+  "qrScannerTorch": "Lanterna",
+  "paisSelectTitle": "Onde você quer entrar?",
+  "paisSelectDescription": "Escolha o país da operação. Você pode trocar depois em Configurações.",
+  "paisSelectConfirm": "Entrar",
+  "paisFetchError": "Não foi possível carregar os países.",
+  "paisRetry": "Tentar de novo",
+  "settingsPaisSection": "País",
+  "settingsPaisDescription": "Troque o país da operação sem sair da conta. Os dados do país atual são descartados.",
+  "fieldDocumentoFiscal": "Documento fiscal",
+  "fieldCurrency": "Moeda",
+  "activeOtherPaisTitle": "Ativo de outro país",
+  "activeOtherPaisMessage": "Este ativo é {codigo, select, BR{do} other{da}} {pais}. Trocar para {pais}?",
+  "@activeOtherPaisMessage": {
+    "placeholders": {
+      "codigo": {
+        "type": "String"
+      },
+      "pais": {
+        "type": "String"
+      }
+    }
+  },
+  "activeOtherPaisSwitch": "Trocar",
+  "activeOtherPaisUnknown": "Este ativo é de outro país, que você não pode acessar.",
+  "activeNotFound": "Ativo não encontrado."
 }

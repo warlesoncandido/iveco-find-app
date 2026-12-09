@@ -5,11 +5,13 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iveco_find/src/core/l10n/locale_controller.dart';
 import 'package:iveco_find/src/core/l10n/localized_app.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
 import 'package:iveco_find/src/modules/home/controllers/home_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/actives_module.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/controllers/actives_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/pages/actives_page.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/pages/qr_scanner_page.dart';
+import 'package:iveco_find/src/shared/models/active_model.dart';
 import 'package:iveco_find/src/shared/models/active_summary_model.dart';
 import 'package:iveco_find/src/shared/models/pagination_model.dart';
 import 'package:iveco_find/src/shared/repositories/active_repository.dart';
@@ -17,12 +19,49 @@ import 'package:iveco_find/src/shared/utils/failure.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../helpers/localized_app.dart';
+import '../pais/fakes.dart';
 import '../user/fakes.dart';
 
 class _FakeGoRouterState extends Fake implements GoRouterState {}
 
+Map<String, dynamic> _ref(String id, String nome) => {
+  'id': id,
+  'nome': nome,
+  'ativo': true,
+};
+
+ActiveModel _active(String id) => ActiveModel.fromJson({
+  'id': id,
+  'codigoInterno': 'FER-000001',
+  'nome': 'Furadeira',
+  'tipoAtivo': _ref('t1', 'Ferramenta'),
+  'setor': _ref('s1', 'Almoxarifado'),
+  'localidade': _ref('l1', 'Sete Lagoas'),
+  'status': 'DISPONIVEL',
+  'dataEntrada': '2026-01-10',
+  'ultimaMovimentacaoEm': '2026-01-10T12:00:00Z',
+  'ultimaMovimentacaoPor': _ref('u1', 'Maria'),
+  'versao': 1,
+  'criadoEm': '2026-01-10T12:00:00Z',
+  'atualizadoEm': '2026-01-10T12:00:00Z',
+});
+
 class FakeActiveRepository implements ActiveRepository {
   final queries = <String>[];
+
+  /// Ids pedidos em `getActive` (a pré-checagem do QR).
+  final fetched = <String>[];
+
+  /// Falha de `getActive`; `null` = o Ativo é do país atual.
+  Failure? getActiveFailure;
+
+  @override
+  Future<Either<Failure, ActiveModel>> getActive(String id) async {
+    fetched.add(id);
+    final failure = getActiveFailure;
+    if (failure != null) return Left(failure);
+    return Right(_active(id));
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -51,11 +90,22 @@ void main() {
 
   late FakeActiveRepository repo;
   late GoRouter router;
+  late PaisController pais;
+  late int resets;
 
   /// Valor que o leitor falso devolve no `pop` (null = cancelar).
   String? lido;
 
-  setUp(() {
+  setUp(() async {
+    resets = 0;
+    pais = PaisController(
+      storage: FakeLocalStorage(),
+      repository: FakePaisRepository(),
+      onSwitch: () async => resets++,
+    );
+    await pais.loadPaises();
+    await pais.select(brasil);
+    GetIt.instance.registerSingleton(pais);
     repo = FakeActiveRepository();
     GetIt.instance.registerSingleton(ActivesController(repository: repo));
     GetIt.instance.registerSingleton(
@@ -67,6 +117,11 @@ void main() {
     router = GoRouter(
       initialLocation: '/actives',
       routes: [
+        GoRoute(
+          name: '/home',
+          path: '/home',
+          builder: (context, state) => const Scaffold(body: Text('home')),
+        ),
         GoRoute(
           path: '/actives',
           builder: (context, state) => const ActivesPage(),
@@ -117,7 +172,110 @@ void main() {
 
   testWidgets('etiqueta do Ativo abre os detalhes', (tester) async {
     await scan(tester, 'https://find.exemplo.com/a/$id');
+    expect(repo.fetched, [id]);
     expect(find.text('detalhes $id'), findsOneWidget);
+  });
+
+  Failure outroPais(String? codigo) => Failure(
+    message: 'O Ativo é de outro país',
+    code: 'ATIVO_DE_OUTRO_PAIS',
+    pais: codigo,
+  );
+
+  testWidgets('Ativo de outro país: pergunta; "Trocar" troca e abre a ficha', (
+    tester,
+  ) async {
+    repo.getActiveFailure = outroPais('AR');
+    await scan(tester, 'https://find.exemplo.com/a/$id');
+
+    expect(find.text('detalhes $id'), findsNothing);
+    expect(
+      find.text('Este ativo é da Argentina. Trocar para Argentina?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Trocar'));
+    await tester.pumpAndSettle();
+
+    expect(pais.codigo, 'AR'); // vai no X-Pais
+    expect(resets, 1); // dados do país anterior descartados
+    expect(find.text('detalhes $id'), findsOneWidget);
+    // Voltar da ficha leva à Home recriada.
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('Ativo de outro país: "Cancelar" fica em Ativos sem trocar', (
+    tester,
+  ) async {
+    repo.getActiveFailure = outroPais('AR');
+    await scan(tester, 'https://find.exemplo.com/a/$id');
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(pais.codigo, 'BR');
+    expect(resets, 0);
+    expect(find.byType(ActivesPage), findsOneWidget);
+    expect(find.textContaining('detalhes'), findsNothing);
+  });
+
+  testWidgets('Ativo de país fora da lista: mensagem de erro, sem troca', (
+    tester,
+  ) async {
+    repo.getActiveFailure = outroPais('CL');
+    await scan(tester, 'https://find.exemplo.com/a/$id');
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(
+      find.text('Este ativo é de outro país, que você não pode acessar.'),
+      findsOneWidget,
+    );
+    expect(pais.codigo, 'BR');
+    expect(find.byType(ActivesPage), findsOneWidget);
+  });
+
+  testWidgets('Ativo de outro país com GET /paises falhando: mostra a falha, '
+      'sem troca', (tester) async {
+    // País da sessão sem a lista de países carregada, e /paises falhando.
+    await GetIt.instance.unregister<PaisController>();
+    final paisRepository = FakePaisRepository();
+    pais = PaisController(
+      storage: FakeLocalStorage(),
+      repository: paisRepository,
+      onSwitch: () async => resets++,
+    );
+    await pais.select(brasil);
+    paisRepository.failure = Failure(message: 'Sem conexão com a API.');
+    GetIt.instance.registerSingleton(pais);
+    expect(pais.paises, isEmpty);
+
+    repo.getActiveFailure = outroPais('AR');
+    await scan(tester, 'https://find.exemplo.com/a/$id');
+
+    expect(paisRepository.calls, 1);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Sem conexão com a API.'), findsOneWidget);
+    expect(
+      find.text('Este ativo é de outro país, que você não pode acessar.'),
+      findsNothing,
+    );
+    expect(pais.codigo, 'BR');
+    expect(resets, 0);
+    expect(find.byType(ActivesPage), findsOneWidget);
+  });
+
+  testWidgets('Ativo inexistente (404): avisa e fica em Ativos', (
+    tester,
+  ) async {
+    repo.getActiveFailure = Failure(
+      message: 'Ativo não existe',
+      code: 'ATIVO_NAO_ENCONTRADO',
+    );
+    await scan(tester, 'https://find.exemplo.com/a/$id');
+
+    expect(find.text('Ativo não encontrado.'), findsOneWidget);
+    expect(find.byType(ActivesPage), findsOneWidget);
+    expect(find.textContaining('detalhes'), findsNothing);
   });
 
   testWidgets('etiqueta com barra final e query abre os detalhes', (

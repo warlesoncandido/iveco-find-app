@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:iveco_find/src/modules/home/controllers/home_controller.dart';
 import 'package:iveco_find/src/shared/enums/permission.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
 import 'package:iveco_find/src/core/theme/spaccing.dart';
 import 'package:iveco_find/src/modules/home/pages/supplier/components/supplier_card_component.dart';
 import 'package:iveco_find/src/modules/home/pages/supplier/controllers/supplier_controller.dart';
@@ -37,6 +38,12 @@ class _SupplierPageState extends State<SupplierPage> {
   void dispose() {
     searchController.dispose();
     super.dispose();
+  }
+
+  /// Tipo do documento fiscal do país atual, para o rótulo da busca.
+  String _documentType(AppLocalizations l) {
+    final tipo = currentPais()?.documentoFiscal ?? '';
+    return tipo.isEmpty ? l.fieldDocumentoFiscal : tipo;
   }
 
   @override
@@ -78,7 +85,7 @@ class _SupplierPageState extends State<SupplierPage> {
               spacing: md,
               children: [
                 ITextField(
-                  label: l.suppliersSearch,
+                  label: l.suppliersSearch(_documentType(l)),
                   controller: searchController,
                   suffixIcon: Icon(Icons.search),
                   maxLines: 1,

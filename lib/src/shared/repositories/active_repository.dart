@@ -16,6 +16,10 @@ class ActiveRepository {
   ActiveRepository({required this.dio});
 
   static const versionConflict = 'ATIVO_VERSAO_CONFLITO';
+  static const notFound = 'ATIVO_NAO_ENCONTRADO';
+
+  /// Ativo de outro país: a falha traz o país dele em `Failure.pais`.
+  static const otherCountry = 'ATIVO_DE_OUTRO_PAIS';
 
   Future<Either<Failure, PaginationModel>> getActives({
     required int page,
@@ -194,7 +198,8 @@ class ActiveRepository {
     }
   }
 
-  /// Lê o Problem Details da API: `detail` e, se houver, a mensagem do primeiro campo.
+  /// Lê o Problem Details da API: `detail`, o `pais` (Ativo de outro país) e,
+  /// se houver, a mensagem do primeiro campo.
   Failure _failure(Object error, String fallback) {
     if (error is DioException && error.response?.data is Map) {
       final data = error.response!.data as Map;
@@ -206,6 +211,7 @@ class ActiveRepository {
       return Failure(
         message: message ?? fallback,
         code: data['codigo'] as String?,
+        pais: data['pais'] as String?,
       );
     }
     return Failure(message: fallback);

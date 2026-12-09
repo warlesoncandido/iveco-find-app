@@ -9,7 +9,7 @@ import 'package:iveco_find/src/shared/components/i_switch.dart';
 import 'package:iveco_find/src/shared/components/i_text_field.dart';
 import 'package:iveco_find/src/shared/models/supplier_model.dart';
 import 'package:iveco_find/src/shared/utils/behaviour_page.dart';
-import 'package:iveco_find/src/shared/utils/formatters/cnpj_formatter.dart';
+import 'package:iveco_find/src/shared/utils/documento_fiscal.dart';
 import 'package:iveco_find/src/shared/utils/formatters/phone_formatter.dart';
 import 'package:iveco_find/src/shared/utils/messegers/snackbar_util.dart';
 
@@ -68,79 +68,7 @@ class _AddOrEditSupplierPageState extends State<AddOrEditSupplierPage> {
                       return null;
                     },
                   ),
-                  ITextField(
-                    label: l.supplierCnpj,
-                    controller: controller.cnpjController,
-                    inputFormatters: [CnpjInputFormatter()],
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return l.commonRequiredField;
-                      }
-
-                      final cnpj = value.replaceAll(RegExp(r'\D'), '');
-
-                      if (cnpj.length != 14) {
-                        return l.supplierCnpjInvalid;
-                      }
-
-                      if (RegExp(r'^(\d)\1{13}$').hasMatch(cnpj)) {
-                        return l.supplierCnpjInvalid;
-                      }
-
-                      List<int> multiplicadores1 = [
-                        5,
-                        4,
-                        3,
-                        2,
-                        9,
-                        8,
-                        7,
-                        6,
-                        5,
-                        4,
-                        3,
-                        2,
-                      ];
-                      int soma = 0;
-                      for (int i = 0; i < 12; i++) {
-                        soma += int.parse(cnpj[i]) * multiplicadores1[i];
-                      }
-                      int resto = soma % 11;
-                      int digito1 = resto < 2 ? 0 : 11 - resto;
-
-                      if (int.parse(cnpj[12]) != digito1) {
-                        return l.supplierCnpjInvalid;
-                      }
-
-                      List<int> multiplicadores2 = [
-                        6,
-                        5,
-                        4,
-                        3,
-                        2,
-                        9,
-                        8,
-                        7,
-                        6,
-                        5,
-                        4,
-                        3,
-                        2,
-                      ];
-                      soma = 0;
-                      for (int i = 0; i < 13; i++) {
-                        soma += int.parse(cnpj[i]) * multiplicadores2[i];
-                      }
-                      resto = soma % 11;
-                      int digito2 = resto < 2 ? 0 : 11 - resto;
-
-                      if (int.parse(cnpj[13]) != digito2) {
-                        return l.supplierCnpjInvalid;
-                      }
-
-                      return null;
-                    },
-                  ),
+                  _documentField(l),
                   ITextField(
                     label: l.supplierPhone,
                     controller: controller.phoneController,
@@ -198,6 +126,28 @@ class _AddOrEditSupplierPageState extends State<AddOrEditSupplierPage> {
             ),
           ),
         );
+      },
+    );
+  }
+
+  /// Documento fiscal pelo tipo do país atual: rótulo, máscara e validação.
+  Widget _documentField(AppLocalizations l) {
+    final tipo = controller.documentType;
+    final label = tipo.isEmpty ? l.fieldDocumentoFiscal : tipo;
+    final formatter = DocumentoFiscal.inputFormatter(tipo);
+    return ITextField(
+      key: const Key('supplier-document'),
+      label: l.supplierCnpj(label),
+      controller: controller.documentController,
+      inputFormatters: [?formatter],
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) {
+          return l.commonRequiredField;
+        }
+        if (!DocumentoFiscal.isValid(tipo, value)) {
+          return l.supplierCnpjInvalid(label);
+        }
+        return null;
       },
     );
   }

@@ -2,12 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
 import 'package:iveco_find/src/modules/home/controllers/home_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/home_page.dart';
 import 'package:iveco_find/src/modules/home/pages/settings/pages/settings_page.dart';
 import 'package:iveco_find/src/shared/components/i_drawer.dart';
 
 import '../helpers/localized_app.dart';
+import '../pais/fakes.dart';
 import 'fakes.dart';
 
 void main() {
@@ -17,6 +19,7 @@ void main() {
     WidgetTester tester,
     String? perfil, {
     Locale locale = const Locale('pt'),
+    PaisController? paisController,
   }) async {
     final storage = FakeLocalStorage();
     if (perfil != null) {
@@ -41,7 +44,12 @@ void main() {
         home: Scaffold(
           body: Row(
             children: [
-              Expanded(child: IDrawerComponent(controller: controller)),
+              Expanded(
+                child: IDrawerComponent(
+                  controller: controller,
+                  paisController: paisController,
+                ),
+              ),
               // setSelectedIndex anima o PageController: precisa de um PageView.
               Expanded(
                 child: PageView(
@@ -190,5 +198,25 @@ void main() {
       ),
     );
     expect(pages[settingsPageIndex], isA<SettingsPage>());
+  });
+
+  testWidgets('cabeçalho mostra o país da sessão e acompanha a troca', (
+    tester,
+  ) async {
+    final pais = PaisController(
+      storage: FakeLocalStorage(),
+      repository: FakePaisRepository(),
+      onSwitch: () async {},
+    );
+    await pais.loadPaises();
+    await pais.select(brasil);
+    await pumpDrawer(tester, 'GESTOR', paisController: pais);
+    expect(find.text('Brasil'), findsOneWidget);
+    expect(find.text('Argentina'), findsNothing);
+
+    await pais.switchTo(argentina);
+    await tester.pump();
+    expect(find.text('Argentina'), findsOneWidget);
+    expect(find.text('Brasil'), findsNothing);
   });
 }

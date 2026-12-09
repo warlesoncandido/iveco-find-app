@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iveco_find/l10n/app_localizations.dart';
 import 'package:get_it/get_it.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
 import 'package:iveco_find/src/modules/home/controllers/home_controller.dart';
 import 'package:iveco_find/src/shared/enums/permission.dart';
 import 'package:go_router/go_router.dart';
@@ -12,9 +13,11 @@ import 'package:iveco_find/src/shared/components/i_select.dart';
 import 'package:iveco_find/src/shared/components/i_text_field.dart';
 import 'package:iveco_find/src/shared/enums/active_status.dart';
 import 'package:iveco_find/src/shared/pages/error_page.dart';
+import 'package:iveco_find/src/shared/repositories/active_repository.dart';
 import 'package:iveco_find/src/shared/utils/behaviour_page.dart';
 import 'package:iveco_find/src/shared/utils/helpers/platform_helper.dart';
 import 'package:iveco_find/src/shared/utils/helpers/public_url_helper.dart';
+import 'package:iveco_find/src/shared/utils/messegers/snackbar_util.dart';
 
 class ActivesPage extends StatefulWidget {
   const ActivesPage({super.key});
@@ -53,11 +56,80 @@ class _ActivesPageState extends State<ActivesPage> {
     if (!mounted || lido == null || lido.isEmpty) return;
     final id = PublicUrl.idDoAtivo(lido);
     if (id != null) {
-      _openDetails(id);
+      await _openScanned(id);
       return;
     }
     _searchController.text = lido;
     controller.searchNow(lido);
+  }
+
+  /// Confere o Ativo lido antes de abrir a ficha: do país, abre; de outro
+  /// país, oferece a troca; inexistente, avisa e fica em Ativos.
+  Future<void> _openScanned(String id) async {
+    final result = await controller.repository.getActive(id);
+    if (!mounted) return;
+    final failure = result.fold((l) => l, (r) => null);
+    if (failure == null) {
+      await _openDetails(id);
+      return;
+    }
+    if (failure.code == ActiveRepository.otherCountry) {
+      await _offerPaisSwitch(id, failure.pais);
+      return;
+    }
+    final l = AppLocalizations.of(context)!;
+    SnackbarUtil.showError(
+      context,
+      message: failure.code == ActiveRepository.notFound
+          ? l.activeNotFound
+          : failure.message ?? l.activeFetchError,
+    );
+  }
+
+  /// Ativo de outro país: pergunta se troca. A troca é a mesma de
+  /// Configurações (descarta os dados e recria a Home); depois abre a ficha.
+  Future<void> _offerPaisSwitch(String id, String? codigo) async {
+    final l = AppLocalizations.of(context)!;
+    final paisController = GetIt.instance.get<PaisController>();
+    if (paisController.paises.isEmpty && !await paisController.loadPaises()) {
+      if (!mounted) return;
+      SnackbarUtil.showError(
+        context,
+        message: paisController.failure?.message ?? l.paisFetchError,
+      );
+      return;
+    }
+    if (!mounted) return;
+    final pais = paisController.paises
+        .where((p) => p.codigo == codigo)
+        .firstOrNull;
+    if (pais == null) {
+      SnackbarUtil.showError(context, message: l.activeOtherPaisUnknown);
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.activeOtherPaisTitle),
+        content: Text(l.activeOtherPaisMessage(pais.codigo, pais.nome)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.activeOtherPaisSwitch),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    // Guardado antes da troca: a Home (e esta página) é recriada logo depois.
+    final router = GoRouter.of(context);
+    await paisController.switchTo(pais);
+    router.goNamed('/home');
+    router.pushNamed('active-details', extra: id);
   }
 
   Future<void> _openDetails(String id) async {

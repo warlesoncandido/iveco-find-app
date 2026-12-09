@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
 import 'package:iveco_find/src/shared/models/active_model.dart';
 import 'package:iveco_find/src/shared/models/ref_model.dart';
 import 'package:iveco_find/src/shared/params/active_params.dart';
@@ -59,6 +60,16 @@ class AddOrEditActiveController extends ChangeNotifier {
   RefModel? section;
   RefModel? supplier;
 
+  /// Moeda do valor: a do Ativo na edição; senão a `moedaPadrao` do país atual.
+  String? currency;
+
+  /// Moedas do contrato; na edição, uma moeda fora dele continua aparecendo.
+  List<String> get currencies => [
+    ...MoneyHelper.currencies,
+    if (currency != null && !MoneyHelper.currencies.contains(currency))
+      currency!,
+  ];
+
   bool get isEditing => active != null;
 
   Future<void> init(ActiveModel? value) async {
@@ -76,8 +87,9 @@ class AddOrEditActiveController extends ChangeNotifier {
       acquisitionDateController.text = DateHelper.toBr(
         value.dataAquisicao ?? '',
       );
+      currency = value.moeda ?? _defaultCurrency;
       valueController.text = value.valor != null
-          ? MoneyHelper.formatMoney(double.parse(value.valor!))
+          ? MoneyHelper.formatApiMoney(value.valor!, currency)
           : '';
       usefulLifeController.text = value.vidaUtilMeses?.toString() ?? '';
       type = value.tipoAtivo;
@@ -85,6 +97,7 @@ class AddOrEditActiveController extends ChangeNotifier {
       section = value.setor;
       supplier = value.fornecedor;
     } else {
+      currency = _defaultCurrency;
       entryDateController.text = DateHelper.todayBr();
     }
     await loadOptions();
@@ -164,6 +177,21 @@ class AddOrEditActiveController extends ChangeNotifier {
     notifyListeners();
   }
 
+  String? get _defaultCurrency {
+    final moeda = currentPais()?.moedaPadrao;
+    return moeda == null || moeda.isEmpty ? null : moeda;
+  }
+
+  /// Troca a moeda e refaz o símbolo do valor já digitado (não converte).
+  void changeCurrency(String? value) {
+    currency = value;
+    final apiValue = MoneyHelper.toApi(valueController.text);
+    if (apiValue != null) {
+      valueController.text = MoneyHelper.formatApiMoney(apiValue, value);
+    }
+    notifyListeners();
+  }
+
   void changeSupplier(RefModel? value) {
     supplier = value;
     notifyListeners();
@@ -183,6 +211,7 @@ class AddOrEditActiveController extends ChangeNotifier {
 
     final acquisitionDate = _text(acquisitionDateController);
     final usefulLife = _text(usefulLifeController);
+    final value = MoneyHelper.toApi(valueController.text);
     final params = ActiveParams(
       name: nameController.text.trim(),
       sapCode: _text(sapCodeController),
@@ -197,7 +226,8 @@ class AddOrEditActiveController extends ChangeNotifier {
       acquisitionDate: acquisitionDate != null
           ? DateHelper.formatDate(acquisitionDate)
           : null,
-      value: MoneyHelper.toApi(valueController.text),
+      value: value,
+      currency: value != null ? currency : null,
       supplierId: supplier?.id,
       usefulLifeMonths: usefulLife != null ? int.parse(usefulLife) : null,
       version: active?.versao,
@@ -234,6 +264,7 @@ class AddOrEditActiveController extends ChangeNotifier {
     location = null;
     section = null;
     supplier = null;
+    currency = null;
     sections = [];
   }
 }
