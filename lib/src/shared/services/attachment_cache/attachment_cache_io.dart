@@ -82,6 +82,16 @@ class DiskAttachmentCache implements AttachmentCache {
     } catch (_) {}
   }
 
+  @override
+  Future<void> clear() async {
+    try {
+      final dir = Directory('${(await _baseDirectory()).path}/$folder');
+      if (await dir.exists()) await dir.delete(recursive: true);
+    } catch (_) {
+      // Melhor esforço: o que sobrar sai pela LRU.
+    }
+  }
+
   /// Apaga os arquivos acessados há mais tempo até o total caber em [maxBytes];
   /// [keep] (o recém-gravado) nunca sai.
   Future<void> _evict({required String keep}) async {

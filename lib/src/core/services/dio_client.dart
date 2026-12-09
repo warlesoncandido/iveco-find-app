@@ -9,10 +9,15 @@ import 'package:iveco_find/src/shared/models/auth_model.dart';
 class ClientDio {
   /// [onSessionExpired] é chamado quando a renovação da sessão é recusada pela API
   /// (refresh inválido, revogado ou vencido): o `auth` salvo já foi removido.
+  ///
+  /// [paisCode] devolve o país da sessão: quando não é `null`, toda requisição
+  /// (inclusive o refresh) sai com `X-Pais: <código>`, salvo as marcadas com
+  /// [withoutPaisKey].
   ClientDio({
     required LocalStorage storage,
     Duration timeout = const Duration(seconds: 30),
     VoidCallback? onSessionExpired,
+    String? Function()? paisCode,
     @visibleForTesting HttpClientAdapter? httpClientAdapter,
     @visibleForTesting String baseUrl = _baseUrl,
   }) : _dio = Dio() {
@@ -44,6 +49,7 @@ class ClientDio {
         dio: _dio,
         refreshDio: refreshDio,
         onSessionExpired: onSessionExpired,
+        paisCode: paisCode,
       ),
       LogInterceptor(),
     ]);
@@ -52,6 +58,12 @@ class ClientDio {
   static const tokenKey = 'auth';
   static const refreshPath = '/api/v1/auth/refresh';
   static const _baseUrl = String.fromEnvironment('BASE_URL');
+
+  /// Cabeçalho do país da sessão (rotas por país da API).
+  static const paisHeader = 'X-Pais';
+
+  /// `extra` da requisição que não leva `X-Pais` (ex.: `GET /paises`).
+  static const withoutPaisKey = 'withoutPais';
 
   final Dio _dio;
 
@@ -194,10 +206,12 @@ class _AuthInterceptor extends Interceptor {
     required Dio dio,
     required Dio refreshDio,
     VoidCallback? onSessionExpired,
+    String? Function()? paisCode,
   }) : _storage = storage,
        _dio = dio,
        _refreshDio = refreshDio,
-       _onSessionExpired = onSessionExpired;
+       _onSessionExpired = onSessionExpired,
+       _paisCode = paisCode;
 
   static const isAuthKey = 'isAuth';
 
@@ -211,6 +225,16 @@ class _AuthInterceptor extends Interceptor {
   final Dio _dio;
   final Dio _refreshDio;
   final VoidCallback? _onSessionExpired;
+  final String? Function()? _paisCode;
+
+  /// País da sessão agora; uma falha ao lê-lo vira "sem país".
+  String? _currentPais() {
+    try {
+      return _paisCode?.call();
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Renovação em voo (single-flight): os 401 concorrentes aguardam o mesmo resultado.
   Completer<_RefreshResult>? _refreshing;
@@ -234,6 +258,13 @@ class _AuthInterceptor extends Interceptor {
       }
     }
     options.extra.remove(isAuthKey);
+    // Sempre o país atual (também na requisição refeita depois do refresh).
+    final pais = _currentPais();
+    if (pais != null && options.extra[ClientDio.withoutPaisKey] != true) {
+      options.headers[ClientDio.paisHeader] = pais;
+    } else {
+      options.headers.remove(ClientDio.paisHeader);
+    }
     handler.next(options);
   }
 
@@ -295,9 +326,13 @@ class _AuthInterceptor extends Interceptor {
     if (refreshToken == null || refreshToken.isEmpty) return _expire();
 
     try {
+      final pais = _currentPais();
       final response = await _refreshDio.post<Map<String, dynamic>>(
         ClientDio.refreshPath,
         data: {'refreshToken': refreshToken},
+        options: Options(
+          headers: {if (pais != null) ClientDio.paisHeader: pais},
+        ),
       );
       final data = response.data;
       final token = data?['token'];

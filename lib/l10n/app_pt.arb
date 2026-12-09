@@ -602,5 +602,12 @@
   "qrScannerPermissionDenied": "Sem acesso à câmera",
   "qrScannerPermissionDeniedHint": "Permita o uso da câmera nas configurações do aparelho para ler o QR Code.",
   "qrScannerUnavailable": "Câmera indisponível neste dispositivo.",
-  "qrScannerTorch": "Lanterna"
+  "qrScannerTorch": "Lanterna",
+  "paisSelectTitle": "Onde você quer entrar?",
+  "paisSelectDescription": "Escolha o país da operação. Você pode trocar depois em Configurações.",
+  "paisSelectConfirm": "Entrar",
+  "paisFetchError": "Não foi possível carregar os países.",
+  "paisRetry": "Tentar de novo",
+  "settingsPaisSection": "País",
+  "settingsPaisDescription": "Troque o país da operação sem sair da conta. Os dados do país atual são descartados."
 }

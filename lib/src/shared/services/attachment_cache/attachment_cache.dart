@@ -21,6 +21,9 @@ abstract class AttachmentCache {
 
   /// Apaga a entrada de [id] (Anexo removido).
   Future<void> remove(String id);
+
+  /// Apaga todas as entradas (troca de país: nada do país anterior fica).
+  Future<void> clear();
 }
 
 /// Cache em memória (web): LRU pela ordem de acesso, limitado a [maxBytes].
@@ -61,5 +64,11 @@ class MemoryAttachmentCache implements AttachmentCache {
   Future<void> remove(String id) async {
     final bytes = _entries.remove(id);
     if (bytes != null) _total -= bytes.length;
+  }
+
+  @override
+  Future<void> clear() async {
+    _entries.clear();
+    _total = 0;
   }
 }

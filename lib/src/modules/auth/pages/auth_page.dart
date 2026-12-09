@@ -3,6 +3,7 @@ import 'package:iveco_find/l10n/app_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iveco_find/src/core/images.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
 import 'package:iveco_find/src/core/theme/i_theme.dart';
 import 'package:iveco_find/src/core/theme/spaccing.dart';
 import 'package:iveco_find/src/modules/auth/controllers/auth_controller.dart';
@@ -22,14 +23,23 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   final controller = GetIt.instance.get<AuthController>();
+  final paisController = GetIt.instance.get<PaisController>();
 
+  /// Reabertura com sessão salva: a escolha do país só aparece se não houver
+  /// país salvo e válido em `/paises`.
   void _verifyIsLogged() async {
     final isLogged = await controller.isAuthenticated();
 
     if (isLogged) {
       final mustChange = await controller.mustChangePassword();
+      if (mustChange) {
+        if (!mounted) return;
+        context.pushNamed('change-password');
+        return;
+      }
+      final restored = await paisController.restore();
       if (!mounted) return;
-      context.pushNamed(mustChange ? 'change-password' : '/home');
+      context.pushNamed(restored ? '/home' : 'pais');
     }
   }
 
@@ -138,7 +148,9 @@ class _AuthPageState extends State<AuthPage> {
                                       context.pushNamed('change-password');
                                       return;
                                     }
-                                    context.pushNamed('/home');
+                                    // Todo login passa pela escolha do país.
+                                    paisController.clearSession();
+                                    context.pushNamed('pais');
                                     SnackbarUtil.showSuccess(
                                       context,
                                       message: l.authLoginSuccess,

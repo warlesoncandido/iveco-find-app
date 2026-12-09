@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iveco_find/l10n/app_localizations.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
+import 'package:iveco_find/src/core/pais/pais_flag.dart';
 import 'package:iveco_find/src/core/theme/i_theme.dart';
 import 'package:iveco_find/src/modules/home/controllers/home_controller.dart';
 import 'package:iveco_find/src/shared/enums/permission.dart';
@@ -68,7 +70,14 @@ const inventoriesPageIndex = 8;
 
 class IDrawerComponent extends StatefulWidget {
   final HomeController controller;
-  const IDrawerComponent({super.key, required this.controller});
+
+  /// Opcional (testes); por padrão vem do GetIt, se registrado.
+  final PaisController? paisController;
+  const IDrawerComponent({
+    super.key,
+    required this.controller,
+    this.paisController,
+  });
 
   @override
   State<IDrawerComponent> createState() => _IDrawerComponentState();
@@ -94,14 +103,23 @@ class _IDrawerComponentState extends State<IDrawerComponent> {
                     Container(
                       height: 100,
                       color: ITheme.colors.primary,
-                      child: Center(
-                        child: Text(
-                          l.appHeader,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 8,
+                        children: [
+                          Text(
+                            l.appHeader,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                            ),
                           ),
-                        ),
+                          // País da sessão (bandeira + nome).
+                          PaisBadge(
+                            controller: widget.paisController,
+                            color: Colors.white,
+                          ),
+                        ],
                       ),
                     ),
                     // Cada item só aparece para quem tem a permissão de leitura da tela

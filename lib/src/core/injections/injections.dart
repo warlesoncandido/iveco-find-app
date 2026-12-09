@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:iveco_find/src/core/l10n/locale_controller.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
+import 'package:iveco_find/src/core/pais/pais_repository.dart';
 import 'package:iveco_find/src/core/services/dio_client.dart';
 import 'package:iveco_find/src/core/services/i_local_storage.dart';
 import 'package:iveco_find/src/modules/auth/controllers/auth_controller.dart';
@@ -42,128 +44,184 @@ import 'package:iveco_find/src/shared/repositories/user_repository.dart';
 
 class Injections {
   /// [onSessionExpired]: chamado quando a renovação da sessão é recusada (ver [ClientDio]).
-  static void inittialized({VoidCallback? onSessionExpired}) {
+  /// [storage] substitui o `LocalStorage` do aparelho e [attachmentCache], o
+  /// cache de Anexos da plataforma (testes).
+  static void inittialized({
+    VoidCallback? onSessionExpired,
+    @visibleForTesting LocalStorage? storage,
+    @visibleForTesting AttachmentCache Function()? attachmentCache,
+  }) {
+    _newAttachmentCache = attachmentCache ?? AttachmentCache.platform;
     //LOCALSTORAGE
-    GetIt.instance.registerSingleton<LocalStorage>(LocalStorage());
+    GetIt.instance.registerSingleton<LocalStorage>(storage ?? LocalStorage());
 
     //IDIOMA
     GetIt.instance.registerSingleton<LocaleController>(
       LocaleController(storage: GetIt.instance.get<LocalStorage>()),
     );
 
-    //DIO
+    //DIO: toda requisição leva o `X-Pais` do país da sessão.
     GetIt.instance.registerSingleton<ClientDio>(
       ClientDio(
         storage: GetIt.instance.get<LocalStorage>(),
         onSessionExpired: onSessionExpired,
+        paisCode: () => GetIt.instance.isRegistered<PaisController>()
+            ? GetIt.instance.get<PaisController>().codigo
+            : null,
       ),
     );
 
-    //REPOSITORIES
-    GetIt.instance.registerSingleton<AuthRepository>(
-      AuthRepository(dio: GetIt.instance.get<ClientDio>()),
+    //PAÍS (fora dos dados por país: sobrevive à troca)
+    GetIt.instance.registerSingleton<PaisController>(
+      PaisController(
+        storage: GetIt.instance.get<LocalStorage>(),
+        repository: PaisRepository(dio: GetIt.instance.get<ClientDio>()),
+        onSwitch: resetCountryData,
+      ),
     );
 
-    GetIt.instance.registerSingleton<TypesRepository>(
+    _unregisters.clear();
+    _registerData();
+  }
+
+  /// Desfaz o registro de cada singleton de dados (ver [_data]).
+  static final _unregisters = <void Function()>[];
+
+  static AttachmentCache? _attachmentCache;
+  static AttachmentCache Function() _newAttachmentCache =
+      AttachmentCache.platform;
+
+  /// Singleton que guarda dado vindo da API (listas, detalhes, paginações,
+  /// filtros, escolhas de formulário): recriado na troca de país.
+  static void _data<T extends Object>(T instance) {
+    GetIt.instance.registerSingleton<T>(instance);
+    _unregisters.add(() {
+      if (GetIt.instance.isRegistered<T>()) GetIt.instance.unregister<T>();
+    });
+  }
+
+  /// Troca de país: descarta tudo que veio da API no país anterior (todos os
+  /// singletons de dados e o cache de Anexos) e registra instâncias novas.
+  /// Ficam `LocalStorage`, `LocaleController`, `ClientDio`, `PaisController`
+  /// e a sessão salva.
+  ///
+  /// O cache antigo é apagado (e aguardado) antes de registrar o novo: os dois
+  /// usam a mesma pasta, então limpar depois apagaria o que o novo gravasse.
+  /// A troca de registros em si é síncrona (o GetIt nunca fica sem eles).
+  static Future<void> resetCountryData() async {
+    final cache = _attachmentCache;
+    _attachmentCache = null;
+    if (cache != null) await cache.clear();
+    for (final unregister in _unregisters.reversed) {
+      unregister();
+    }
+    _unregisters.clear();
+    _registerData();
+  }
+
+  static void _registerData() {
+    //REPOSITORIES
+    _data<AuthRepository>(AuthRepository(dio: GetIt.instance.get<ClientDio>()));
+
+    _data<TypesRepository>(
       TypesRepository(dio: GetIt.instance.get<ClientDio>()),
     );
-    GetIt.instance.registerSingleton<SupplierRepository>(
+    _data<SupplierRepository>(
       SupplierRepository(dio: GetIt.instance.get<ClientDio>()),
     );
-    GetIt.instance.registerSingleton<LocationRepository>(
+    _data<LocationRepository>(
       LocationRepository(dio: GetIt.instance.get<ClientDio>()),
     );
-    GetIt.instance.registerSingleton<SectionRepository>(
+    _data<SectionRepository>(
       SectionRepository(dio: GetIt.instance.get<ClientDio>()),
     );
-    GetIt.instance.registerSingleton<CategoryRepository>(
+    _data<CategoryRepository>(
       CategoryRepository(dio: GetIt.instance.get<ClientDio>()),
     );
-    GetIt.instance.registerSingleton<ActiveRepository>(
+    _data<ActiveRepository>(
       ActiveRepository(dio: GetIt.instance.get<ClientDio>()),
     );
-    GetIt.instance.registerSingleton<AttachmentRepository>(
+    _data<AttachmentRepository>(
       AttachmentRepository(dio: GetIt.instance.get<ClientDio>()),
     );
-    GetIt.instance.registerSingleton<UserRepository>(
-      UserRepository(dio: GetIt.instance.get<ClientDio>()),
-    );
-    GetIt.instance.registerSingleton<DashboardRepository>(
+    _data<UserRepository>(UserRepository(dio: GetIt.instance.get<ClientDio>()));
+    _data<DashboardRepository>(
       DashboardRepository(dio: GetIt.instance.get<ClientDio>()),
     );
-    GetIt.instance.registerSingleton<InventoryRepository>(
+    _data<InventoryRepository>(
       InventoryRepository(dio: GetIt.instance.get<ClientDio>()),
     );
 
     //CONTROLLER
-    GetIt.instance.registerSingleton<AuthController>(
+    _data<AuthController>(
       AuthController(
         repository: GetIt.instance.get<AuthRepository>(),
         storage: GetIt.instance.get<LocalStorage>(),
       ),
     );
 
-    GetIt.instance.registerSingleton<ChangePasswordController>(
+    _data<ChangePasswordController>(
       ChangePasswordController(
         repository: GetIt.instance.get<AuthRepository>(),
         storage: GetIt.instance.get<LocalStorage>(),
       ),
     );
 
-    GetIt.instance.registerSingleton<HomeController>(
+    _data<HomeController>(
       HomeController(
         authRepository: GetIt.instance.get<AuthRepository>(),
         storage: GetIt.instance.get<LocalStorage>(),
+        paisController: GetIt.instance.get<PaisController>(),
       ),
     );
 
-    GetIt.instance.registerSingleton<DashboardController>(
+    _data<DashboardController>(
       DashboardController(
         repository: GetIt.instance.get<DashboardRepository>(),
       ),
     );
 
-    GetIt.instance.registerSingleton<TypesController>(
+    _data<TypesController>(
       TypesController(typesRepository: GetIt.instance.get<TypesRepository>()),
     );
-    GetIt.instance.registerSingleton<AddOrEditTypeController>(
+    _data<AddOrEditTypeController>(
       AddOrEditTypeController(
         repository: GetIt.instance.get<TypesRepository>(),
       ),
     );
-    GetIt.instance.registerSingleton<SupplierController>(
+    _data<SupplierController>(
       SupplierController(repository: GetIt.instance.get<SupplierRepository>()),
     );
 
-    GetIt.instance.registerSingleton<AddOrEditSupplierController>(
+    _data<AddOrEditSupplierController>(
       AddOrEditSupplierController(
         repository: GetIt.instance.get<SupplierRepository>(),
       ),
     );
 
-    GetIt.instance.registerSingleton<LocationController>(
+    _data<LocationController>(
       LocationController(repository: GetIt.instance.get<LocationRepository>()),
     );
-    GetIt.instance.registerSingleton<AddOrEditLocationController>(
+    _data<AddOrEditLocationController>(
       AddOrEditLocationController(
         repository: GetIt.instance.get<LocationRepository>(),
       ),
     );
-    GetIt.instance.registerSingleton<LocationDetailsController>(
+    _data<LocationDetailsController>(
       LocationDetailsController(
         repository: GetIt.instance.get<SectionRepository>(),
       ),
     );
-    GetIt.instance.registerSingleton<AddOrEditSectionController>(
+    _data<AddOrEditSectionController>(
       AddOrEditSectionController(
         repository: GetIt.instance.get<SectionRepository>(),
       ),
     );
 
-    GetIt.instance.registerSingleton<ActivesController>(
+    _data<ActivesController>(
       ActivesController(repository: GetIt.instance.get<ActiveRepository>()),
     );
-    GetIt.instance.registerSingleton<AddOrEditActiveController>(
+    _data<AddOrEditActiveController>(
       AddOrEditActiveController(
         repository: GetIt.instance.get<ActiveRepository>(),
         typesRepository: GetIt.instance.get<TypesRepository>(),
@@ -172,40 +230,40 @@ class Injections {
         supplierRepository: GetIt.instance.get<SupplierRepository>(),
       ),
     );
-    GetIt.instance.registerSingleton<ActiveDetailsController>(
+    _data<ActiveDetailsController>(
       ActiveDetailsController(
         repository: GetIt.instance.get<ActiveRepository>(),
         storage: GetIt.instance.get<LocalStorage>(),
         typesRepository: GetIt.instance.get<TypesRepository>(),
       ),
     );
-    GetIt.instance.registerSingleton<ActiveAttachmentsController>(
+    _data<ActiveAttachmentsController>(
       ActiveAttachmentsController(
         repository: GetIt.instance.get<AttachmentRepository>(),
         opener: PlatformAttachmentOpener(),
         compressor: const AttachmentCompressor(),
-        cache: AttachmentCache.platform(),
+        cache: _attachmentCache = _newAttachmentCache(),
       ),
     );
-    GetIt.instance.registerSingleton<MoveActiveController>(
+    _data<MoveActiveController>(
       MoveActiveController(
         repository: GetIt.instance.get<ActiveRepository>(),
         locationRepository: GetIt.instance.get<LocationRepository>(),
         sectionRepository: GetIt.instance.get<SectionRepository>(),
       ),
     );
-    GetIt.instance.registerSingleton<WriteOffActiveController>(
+    _data<WriteOffActiveController>(
       WriteOffActiveController(
         repository: GetIt.instance.get<ActiveRepository>(),
       ),
     );
 
-    GetIt.instance.registerSingleton<InventoriesController>(
+    _data<InventoriesController>(
       InventoriesController(
         repository: GetIt.instance.get<InventoryRepository>(),
       ),
     );
-    GetIt.instance.registerSingleton<InventoryDetailsController>(
+    _data<InventoryDetailsController>(
       InventoryDetailsController(
         repository: GetIt.instance.get<InventoryRepository>(),
         activeRepository: GetIt.instance.get<ActiveRepository>(),
@@ -214,10 +272,10 @@ class Injections {
       ),
     );
 
-    GetIt.instance.registerSingleton<UserController>(
+    _data<UserController>(
       UserController(repository: GetIt.instance.get<UserRepository>()),
     );
-    GetIt.instance.registerSingleton<AddOrEditUserController>(
+    _data<AddOrEditUserController>(
       AddOrEditUserController(repository: GetIt.instance.get<UserRepository>()),
     );
   }

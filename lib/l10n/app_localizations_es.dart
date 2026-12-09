@@ -1200,4 +1200,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get qrScannerTorch => 'Linterna';
+
+  @override
+  String get paisSelectTitle => '¿Dónde quieres entrar?';
+
+  @override
+  String get paisSelectDescription =>
+      'Elige el país de la operación. Puedes cambiarlo después en Configuración.';
+
+  @override
+  String get paisSelectConfirm => 'Entrar';
+
+  @override
+  String get paisFetchError => 'No fue posible cargar los países.';
+
+  @override
+  String get paisRetry => 'Intentar de nuevo';
+
+  @override
+  String get settingsPaisSection => 'País';
+
+  @override
+  String get settingsPaisDescription =>
+      'Cambia el país de la operación sin cerrar sesión. Los datos del país actual se descartan.';
 }

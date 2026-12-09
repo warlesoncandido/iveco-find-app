@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:iveco_find/l10n/app_localizations.dart';
+import 'package:iveco_find/src/core/pais/pais_flag.dart';
 import 'package:iveco_find/src/core/theme/i_theme.dart';
 import 'package:iveco_find/src/modules/home/controllers/home_controller.dart';
 import 'package:iveco_find/src/modules/home/pages/actives/pages/actives_page.dart';
@@ -73,7 +74,15 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: ScreenHelper.isMobile(context)
-          ? AppBar(title: Text(AppLocalizations.of(context)!.appHeader))
+          ? AppBar(
+              title: Text(AppLocalizations.of(context)!.appHeader),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: PaisBadge(color: ITheme.colors.background),
+                ),
+              ],
+            )
           : null,
       drawer: IDrawerComponent(controller: controller),
       body: Row(

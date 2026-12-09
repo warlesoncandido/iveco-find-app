@@ -2238,6 +2238,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Lanterna'**
   String get qrScannerTorch;
+
+  /// No description provided for @paisSelectTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde você quer entrar?'**
+  String get paisSelectTitle;
+
+  /// No description provided for @paisSelectDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o país da operação. Você pode trocar depois em Configurações.'**
+  String get paisSelectDescription;
+
+  /// No description provided for @paisSelectConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get paisSelectConfirm;
+
+  /// No description provided for @paisFetchError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os países.'**
+  String get paisFetchError;
+
+  /// No description provided for @paisRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get paisRetry;
+
+  /// No description provided for @settingsPaisSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'País'**
+  String get settingsPaisSection;
+
+  /// No description provided for @settingsPaisDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troque o país da operação sem sair da conta. Os dados do país atual são descartados.'**
+  String get settingsPaisDescription;
 }
 
 class _AppLocalizationsDelegate
