@@ -1,7 +1,9 @@
 class SupplierModel {
   final String id;
   final String razaoSocial;
-  final String cnpj;
+
+  /// CNPJ (BR) ou CUIT (AR), sem máscara; opcional na API.
+  final String? documentoFiscal;
   final String contato;
   final bool ativo;
   final DateTime criadoEm;
@@ -10,7 +12,7 @@ class SupplierModel {
   SupplierModel({
     required this.id,
     required this.razaoSocial,
-    required this.cnpj,
+    required this.documentoFiscal,
     required this.contato,
     required this.ativo,
     required this.criadoEm,
@@ -21,7 +23,7 @@ class SupplierModel {
     return SupplierModel(
       id: json['id'],
       razaoSocial: json['razaoSocial'],
-      cnpj: json['cnpj'],
+      documentoFiscal: json['documentoFiscal'] as String?,
       contato: json['contato'],
       ativo: json['ativo'],
       criadoEm: DateTime.parse(json['criadoEm']),
@@ -33,7 +35,7 @@ class SupplierModel {
     return {
       'id': id,
       'razaoSocial': razaoSocial,
-      'cnpj': cnpj,
+      'documentoFiscal': documentoFiscal,
       'contato': contato,
       'ativo': ativo,
       'criadoEm': criadoEm.toIso8601String(),

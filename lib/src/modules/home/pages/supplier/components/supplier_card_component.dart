@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
 import 'package:iveco_find/src/core/theme/i_theme.dart';
 import 'package:iveco_find/src/core/theme/spaccing.dart';
 import 'package:iveco_find/src/shared/components/i_tag.dart';
 import 'package:iveco_find/src/shared/models/supplier_model.dart';
-import 'package:iveco_find/src/shared/utils/formatters/formatters.dart';
+import 'package:iveco_find/src/shared/utils/documento_fiscal.dart';
 
 class SupplierCardComponent extends StatelessWidget {
   final SupplierModel item;
@@ -36,12 +37,16 @@ class SupplierCardComponent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(item.razaoSocial, style: ITheme.styles.bodyBold()),
-                    Text(
-                      Formatters.cnpj(item.cnpj),
-                      style: ITheme.styles.bodyLight(
-                        color: ITheme.colors.cinza145,
+                    if (item.documentoFiscal != null)
+                      Text(
+                        DocumentoFiscal.format(
+                          currentPais()?.documentoFiscal ?? '',
+                          item.documentoFiscal!,
+                        ),
+                        style: ITheme.styles.bodyLight(
+                          color: ITheme.colors.cinza145,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ],

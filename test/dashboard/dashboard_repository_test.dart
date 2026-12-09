@@ -37,7 +37,9 @@ void main() {
         ['t1', 'Furadeira', 4],
         ['t2', 'Notebook', 2],
       ]);
-      expect(s.totalValue, '1234.50');
+      expect(s.totalsByCurrency.map((e) => [e.moeda, e.total]), [
+        ['BRL', '1234.50'],
+      ]);
       expect(s.withoutValue, 1);
     });
 

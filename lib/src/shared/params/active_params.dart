@@ -11,6 +11,9 @@ class ActiveParams {
   String entryDate;
   String? acquisitionDate;
   String? value;
+
+  /// Moeda do [value]; só vai na requisição quando há valor.
+  String? currency;
   String? supplierId;
   int? usefulLifeMonths;
   int? version;
@@ -28,6 +31,7 @@ class ActiveParams {
     required this.entryDate,
     this.acquisitionDate,
     this.value,
+    this.currency,
     this.supplierId,
     this.usefulLifeMonths,
     this.version,
@@ -35,7 +39,8 @@ class ActiveParams {
 
   /// No cadastro vai o Setor; na alteração vai a versão (o Setor só muda por
   /// Movimentação). A Categoria é opcional na API e fica fora do app por enquanto.
-  /// Opcionais vazios vão como `null`, que na alteração limpa o campo.
+  /// Opcionais vazios vão como `null`, que na alteração limpa o campo
+  /// (`valor: null` limpa também a moeda, na API).
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{
       'nome': name,
@@ -49,6 +54,7 @@ class ActiveParams {
       'dataEntrada': entryDate,
       'dataAquisicao': acquisitionDate,
       'valor': value,
+      if (value != null) 'moeda': currency,
       'fornecedorId': supplierId,
       'vidaUtilMeses': usefulLifeMonths,
     };

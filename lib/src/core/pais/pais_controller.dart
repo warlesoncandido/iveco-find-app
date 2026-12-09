@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:iveco_find/src/core/pais/pais_model.dart';
 import 'package:iveco_find/src/core/pais/pais_repository.dart';
 import 'package:iveco_find/src/core/services/i_local_storage.dart';
@@ -152,3 +153,9 @@ class PaisController extends ChangeNotifier {
     return null;
   }
 }
+
+/// País da sessão, via GetIt; `null` sem país escolhido ou sem o controller
+/// registrado.
+PaisModel? currentPais() => GetIt.instance.isRegistered<PaisController>()
+    ? GetIt.instance.get<PaisController>().current
+    : null;

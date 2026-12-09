@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:iveco_find/src/core/theme/i_theme.dart';
 import 'package:iveco_find/src/core/theme/spaccing.dart';
 
-/// Card de indicador: ícone, título, valor em destaque e um texto de apoio opcional.
+/// Card de indicador: ícone, título, valor em destaque (uma linha por `\n`,
+/// ex.: um total por moeda) e um texto de apoio opcional.
 class StatCardComponent extends StatelessWidget {
   final String title;
   final String value;
@@ -46,11 +47,12 @@ class StatCardComponent extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: xs),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(value, style: ITheme.styles.headerBold()),
-                  ),
+                  for (final line in value.split('\n'))
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(line, style: ITheme.styles.headerBold()),
+                    ),
                   if (subtitle != null) ...[
                     SizedBox(height: xs),
                     Text(

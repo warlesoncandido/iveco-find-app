@@ -155,11 +155,11 @@
   "supplierFormEditTitle": "Editar proveedor",
   "supplierFormCreateTitle": "Registrar proveedor",
   "supplierName": "Nombre del proveedor",
-  "supplierCnpj": "CNPJ del proveedor",
-  "supplierCnpjInvalid": "CNPJ inválido.",
+  "supplierCnpj": "{tipo} del proveedor",
+  "supplierCnpjInvalid": "{tipo} inválido.",
   "supplierPhone": "Teléfono del proveedor",
   "supplierPhoneInvalid": "Indica un teléfono válido con código de área (10 u 11 dígitos).",
-  "suppliersSearch": "Buscar proveedor (razón social o CNPJ)",
+  "suppliersSearch": "Buscar proveedor (razón social o {tipo})",
   "suppliersEmpty": "Ningún proveedor encontrado.",
   "locationFormEditTitle": "Editar localidad",
   "locationFormCreateTitle": "Registrar localidad",
@@ -362,5 +362,12 @@
   "paisFetchError": "No fue posible cargar los países.",
   "paisRetry": "Intentar de nuevo",
   "settingsPaisSection": "País",
-  "settingsPaisDescription": "Cambia el país de la operación sin cerrar sesión. Los datos del país actual se descartan."
+  "settingsPaisDescription": "Cambia el país de la operación sin cerrar sesión. Los datos del país actual se descartan.",
+  "fieldDocumentoFiscal": "Documento fiscal",
+  "fieldCurrency": "Moneda",
+  "activeOtherPaisTitle": "Activo de otro país",
+  "activeOtherPaisMessage": "Este activo es de {pais}. ¿Cambiar a {pais}?",
+  "activeOtherPaisSwitch": "Cambiar",
+  "activeOtherPaisUnknown": "Este activo es de otro país, al que no tiene acceso.",
+  "activeNotFound": "Activo no encontrado."
 }

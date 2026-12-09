@@ -13,7 +13,7 @@ Map<String, dynamic> summaryJson({
   int emManutencao = 1,
   int baixado = 1,
   List<Map<String, dynamic>>? porTipo,
-  String valor = '1234.50',
+  List<Map<String, dynamic>>? porMoeda,
   int semValor = 1,
 }) => {
   'total': disponivel + emUso + emManutencao,
@@ -35,7 +35,14 @@ Map<String, dynamic> summaryJson({
           'quantidade': 2,
         },
       ],
-  'valor': {'total': valor, 'ativosSemValor': semValor},
+  'valor': {
+    'porMoeda':
+        porMoeda ??
+        [
+          {'moeda': 'BRL', 'total': '1234.50'},
+        ],
+    'ativosSemValor': semValor,
+  },
 };
 
 final emptySummaryJson = summaryJson(
@@ -44,7 +51,7 @@ final emptySummaryJson = summaryJson(
   emManutencao: 0,
   baixado: 0,
   porTipo: [],
-  valor: '0.00',
+  porMoeda: [],
   semValor: 0,
 );
 

@@ -13,7 +13,8 @@ class SupplierRepository {
 
   SupplierRepository({required this.dio});
 
-  /// `query` casa com a razão social ou o CNPJ (com ou sem máscara, na API).
+  /// `query` casa com a razão social ou o documento fiscal (CNPJ ou CUIT),
+  /// com ou sem máscara, na API.
   Future<Either<Failure, PaginationModel>> getSuppliers({
     required int page,
     String query = '',

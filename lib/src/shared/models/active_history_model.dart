@@ -84,6 +84,7 @@ class HistoryChangeModel {
     'dataEntrada' => l.fieldEntryDate,
     'dataAquisicao' => l.fieldAcquisitionDate,
     'valor' => l.fieldValue,
+    'moeda' => l.fieldCurrency,
     'fornecedorId' => l.fieldSupplier,
     'vidaUtilMeses' => l.fieldUsefulLifeMonths,
     _ => campo,
@@ -97,7 +98,8 @@ class HistoryChangeModel {
     if (value is Map) return value['rotulo'].toString();
     return switch (campo) {
       'status' => ActiveStatus.fromValue(value).label(l),
-      'valor' => MoneyHelper.formatMoney(double.parse(value)),
+      // Sem símbolo: a mudança não guarda a moeda da época.
+      'valor' => MoneyHelper.formatNumber(double.parse(value)),
       'dataEntrada' || 'dataAquisicao' => DateHelper.toBr(value),
       _ => value.toString(),
     };

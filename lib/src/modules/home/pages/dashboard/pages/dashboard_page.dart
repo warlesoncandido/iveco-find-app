@@ -112,7 +112,12 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
       StatCardComponent(
         title: l.dashboardAssetValue,
-        value: MoneyHelper.formatApiMoney(s.totalValue),
+        // Uma linha por moeda, na ordem da API; sem valores, "—".
+        value: s.totalsByCurrency.isEmpty
+            ? l.commonEmptyValue
+            : s.totalsByCurrency
+                  .map((e) => MoneyHelper.formatApiMoney(e.total, e.moeda))
+                  .join('\n'),
         subtitle: l.dashboardWithoutValue(s.withoutValue),
         icon: Icons.attach_money,
         color: ActiveStatus.disponivel.color,

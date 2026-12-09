@@ -1,8 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:iveco_find/src/core/pais/pais_controller.dart';
 import 'package:iveco_find/src/shared/models/supplier_model.dart';
 import 'package:iveco_find/src/shared/params/supplier_params.dart';
 import 'package:iveco_find/src/shared/repositories/supplier_repository.dart';
+import 'package:iveco_find/src/shared/utils/documento_fiscal.dart';
 import 'package:iveco_find/src/shared/utils/behaviour_page.dart';
 import 'package:iveco_find/src/shared/utils/failure.dart';
 
@@ -12,7 +14,7 @@ class AddOrEditSupplierController extends ChangeNotifier {
   AddOrEditSupplierController({required this.repository});
 
   final nameController = TextEditingController();
-  final cnpjController = TextEditingController();
+  final documentController = TextEditingController();
   final phoneController = TextEditingController();
 
   final formKey = GlobalKey<FormState>();
@@ -23,11 +25,17 @@ class AddOrEditSupplierController extends ChangeNotifier {
 
   SupplierModel? supplier;
 
+  /// Tipo do documento fiscal do país atual (`CNPJ`, `CUIT`...), de `GET /paises`.
+  String get documentType => currentPais()?.documentoFiscal ?? '';
+
   void fillFields(SupplierModel? value) {
     if (value != null) {
       supplier = value;
       nameController.text = value.razaoSocial;
-      cnpjController.text = value.cnpj;
+      documentController.text = DocumentoFiscal.format(
+        documentType,
+        value.documentoFiscal ?? '',
+      );
       phoneController.text = value.contato;
       active = value.ativo;
       notifyListeners();
@@ -47,7 +55,7 @@ class AddOrEditSupplierController extends ChangeNotifier {
     notifyListeners();
     final params = SupplierParams(
       name: nameController.text,
-      cnpj: cnpjController.text,
+      documentoFiscal: DocumentoFiscal.normalize(documentController.text),
       phone: phoneController.text,
     );
     Either<Failure, bool> result;
@@ -73,7 +81,7 @@ class AddOrEditSupplierController extends ChangeNotifier {
 
   void clearFields() {
     nameController.clear();
-    cnpjController.clear();
+    documentController.clear();
     phoneController.clear();
 
     supplier = null;

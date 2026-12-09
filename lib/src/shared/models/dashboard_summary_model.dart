@@ -11,15 +11,16 @@ class DashboardSummaryModel {
   /// Até 5 Tipos, quantidade desc.
   final List<TypeCountModel> byType;
 
-  /// Valor patrimonial: string decimal da API com 2 casas ("1234.50").
-  final String totalValue;
+  /// Valor patrimonial: um total por moeda, na ordem da API (BRL, ARS, USD).
+  /// Vazio quando nenhum Ativo tem valor. Moedas nunca são somadas.
+  final List<CurrencyTotalModel> totalsByCurrency;
   final int withoutValue;
 
   DashboardSummaryModel({
     required this.total,
     required this.byStatus,
     required this.byType,
-    required this.totalValue,
+    required this.totalsByCurrency,
     required this.withoutValue,
   });
 
@@ -36,10 +37,28 @@ class DashboardSummaryModel {
       byType: (json['porTipo'] as List)
           .map((e) => TypeCountModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      totalValue: valor['total'] as String,
+      totalsByCurrency: ((valor['porMoeda'] as List?) ?? const [])
+          .map((e) => CurrencyTotalModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
       withoutValue: valor['ativosSemValor'] as int,
     );
   }
+}
+
+/// Total do valor patrimonial numa moeda (`valor.porMoeda[]`).
+class CurrencyTotalModel {
+  final String moeda;
+
+  /// String decimal da API com 2 casas ("1234.50").
+  final String total;
+
+  CurrencyTotalModel({required this.moeda, required this.total});
+
+  factory CurrencyTotalModel.fromJson(Map<String, dynamic> json) =>
+      CurrencyTotalModel(
+        moeda: json['moeda'] as String,
+        total: json['total'] as String,
+      );
 }
 
 class TypeCountModel {

@@ -407,7 +407,7 @@ class _ActiveDetailsPageState extends State<ActiveDetailsPage> {
       l.fieldModel: active.modelo,
       l.fieldSupplier: active.fornecedor?.nome,
       l.fieldValue: active.valor != null
-          ? MoneyHelper.formatMoney(double.parse(active.valor!))
+          ? MoneyHelper.formatApiMoney(active.valor!, active.moeda)
           : null,
       l.fieldEntryDate: DateHelper.toBr(active.dataEntrada),
       l.fieldAcquisitionDate: active.dataAquisicao != null

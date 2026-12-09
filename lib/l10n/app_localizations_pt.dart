@@ -512,10 +512,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get supplierName => 'Nome do Fornecedor';
 
   @override
-  String get supplierCnpj => 'CNPJ do Fornecedor';
+  String supplierCnpj(String tipo) {
+    return '$tipo do Fornecedor';
+  }
 
   @override
-  String get supplierCnpjInvalid => 'CNPJ inválido.';
+  String supplierCnpjInvalid(String tipo) {
+    return '$tipo inválido.';
+  }
 
   @override
   String get supplierPhone => 'Telefone do Fornecedor';
@@ -525,7 +529,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Informe um telefone válido com DDD (10 ou 11 dígitos).';
 
   @override
-  String get suppliersSearch => 'Pesquisar fornecedor (razão social ou CNPJ)';
+  String suppliersSearch(String tipo) {
+    return 'Pesquisar fornecedor (razão social ou $tipo)';
+  }
 
   @override
   String get suppliersEmpty => 'Nenhum fornecedor encontrado.';
@@ -1219,4 +1225,29 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsPaisDescription =>
       'Troque o país da operação sem sair da conta. Os dados do país atual são descartados.';
+
+  @override
+  String get fieldDocumentoFiscal => 'Documento fiscal';
+
+  @override
+  String get fieldCurrency => 'Moeda';
+
+  @override
+  String get activeOtherPaisTitle => 'Ativo de outro país';
+
+  @override
+  String activeOtherPaisMessage(String codigo, String pais) {
+    String _temp0 = intl.Intl.selectLogic(codigo, {'BR': 'do', 'other': 'da'});
+    return 'Este ativo é $_temp0 $pais. Trocar para $pais?';
+  }
+
+  @override
+  String get activeOtherPaisSwitch => 'Trocar';
+
+  @override
+  String get activeOtherPaisUnknown =>
+      'Este ativo é de outro país, que você não pode acessar.';
+
+  @override
+  String get activeNotFound => 'Ativo não encontrado.';
 }

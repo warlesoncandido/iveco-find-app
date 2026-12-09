@@ -1031,14 +1031,14 @@ abstract class AppLocalizations {
   /// No description provided for @supplierCnpj.
   ///
   /// In pt, this message translates to:
-  /// **'CNPJ do Fornecedor'**
-  String get supplierCnpj;
+  /// **'{tipo} do Fornecedor'**
+  String supplierCnpj(String tipo);
 
   /// No description provided for @supplierCnpjInvalid.
   ///
   /// In pt, this message translates to:
-  /// **'CNPJ inválido.'**
-  String get supplierCnpjInvalid;
+  /// **'{tipo} inválido.'**
+  String supplierCnpjInvalid(String tipo);
 
   /// No description provided for @supplierPhone.
   ///
@@ -1055,8 +1055,8 @@ abstract class AppLocalizations {
   /// No description provided for @suppliersSearch.
   ///
   /// In pt, this message translates to:
-  /// **'Pesquisar fornecedor (razão social ou CNPJ)'**
-  String get suppliersSearch;
+  /// **'Pesquisar fornecedor (razão social ou {tipo})'**
+  String suppliersSearch(String tipo);
 
   /// No description provided for @suppliersEmpty.
   ///
@@ -2280,6 +2280,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Troque o país da operação sem sair da conta. Os dados do país atual são descartados.'**
   String get settingsPaisDescription;
+
+  /// No description provided for @fieldDocumentoFiscal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Documento fiscal'**
+  String get fieldDocumentoFiscal;
+
+  /// No description provided for @fieldCurrency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moeda'**
+  String get fieldCurrency;
+
+  /// No description provided for @activeOtherPaisTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo de outro país'**
+  String get activeOtherPaisTitle;
+
+  /// No description provided for @activeOtherPaisMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este ativo é {codigo, select, BR{do} other{da}} {pais}. Trocar para {pais}?'**
+  String activeOtherPaisMessage(String codigo, String pais);
+
+  /// No description provided for @activeOtherPaisSwitch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get activeOtherPaisSwitch;
+
+  /// No description provided for @activeOtherPaisUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este ativo é de outro país, que você não pode acessar.'**
+  String get activeOtherPaisUnknown;
+
+  /// No description provided for @activeNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo não encontrado.'**
+  String get activeNotFound;
 }
 
 class _AppLocalizationsDelegate

@@ -42,6 +42,9 @@ class ActiveModel {
   final String dataEntrada;
   final String? dataAquisicao;
   final String? valor;
+
+  /// Moeda do [valor] (`BRL`, `ARS`, `USD`); `null` quando não há valor.
+  final String? moeda;
   final RefModel? fornecedor;
   final int? vidaUtilMeses;
   final DateTime ultimaMovimentacaoEm;
@@ -78,6 +81,7 @@ class ActiveModel {
     required this.dataEntrada,
     required this.dataAquisicao,
     required this.valor,
+    this.moeda,
     required this.fornecedor,
     required this.vidaUtilMeses,
     required this.ultimaMovimentacaoEm,
@@ -127,6 +131,7 @@ class ActiveModel {
       dataEntrada: json['dataEntrada'] as String,
       dataAquisicao: json['dataAquisicao'] as String?,
       valor: json['valor'] as String?,
+      moeda: json['moeda'] as String?,
       fornecedor: json['fornecedor'] != null
           ? RefModel.fromJson(json['fornecedor'])
           : null,
